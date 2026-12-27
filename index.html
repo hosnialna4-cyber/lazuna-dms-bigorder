@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lazuna Chicken — DMS Sales Big Order</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    .tab-active {
+      color: #dc2626;
+      border-bottom: 3px solid #dc2626;
+      font-weight: 700;
+    }
+    .readonly-box {
+      background-color: #f1f5f9;
+      color: #334155;
+      cursor: not-allowed;
+    }
+    .dropdown-scroll {
+      max-height: 288px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .toast-enter {
+      animation: slideIn 0.25s ease-out;
+    }
+    @keyframes slideIn {
+      from { transform: translateY(-16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16">
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-red-600 via-red-700 to-amber-600">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 sm:p-8 space-y-6">
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-400 text-red-900 font-black text-2xl flex items-center justify-center shadow-md">L</div>
+        <h1 class="text-xl font-extrabold text-slate-900">Lazuna Chicken</h1>
+        <p class="text-xs text-slate-500 font-medium">Database Management System (DMS) — Sales Big Order</p>
+      </div>
+
+      <form onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Username Sales / Admin</label>
+          <input id="loginUser" type="text" required placeholder="sales1 / sales2 / sales3 / sales4 / admin"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+          <input id="loginPass" type="password" required placeholder="Masukkan password"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500" />
+        </div>
+        <button type="submit"
+          class="w-full bg-red-600 hover:bg-red-700 active:scale-[0.99] text-white font-bold py-3 rounded-xl shadow-md transition text-sm">
+          Masuk ke Dashboard
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-slate-100">
+        <p class="text-[11px] text-slate-500 font-semibold mb-2 text-center">Akses Cepat Akun Demo:</p>
+        <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+          <button type="button" onclick="quickFill('sales1','sales1')" class="bg-slate-100 hover:bg-red-50 hover:text-red-700 py-1.5 rounded-lg font-semibold transition">sales1</button>
+          <button type="button" onclick="quickFill('sales2','sales2')" class="bg-slate-100 hover:bg-red-50 hover:text-red-700 py-1.5 rounded-lg font-semibold transition">sales2</button>
+          <button type="button" onclick="quickFill('sales3','sales3')" class="bg-slate-100 hover:bg-red-50 hover:text-red-700 py-1.5 rounded-lg font-semibold transition">sales3</button>
+          <button type="button" onclick="quickFill('sales4','sales4')" class="bg-slate-100 hover:bg-red-50 hover:text-red-700 py-1.5 rounded-lg font-semibold transition">sales4</button>
+          <button type="button" onclick="quickFill('admin','admin123')" class="col-span-2 bg-amber-100 text-amber-900 hover:bg-amber-200 py-1.5 rounded-lg font-bold transition">admin (Semua Sales)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col">
+    <!-- NAVBAR -->
+    <header class="bg-red-600 text-white shadow-md sticky top-0 z-40">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-400 text-red-900 font-black flex items-center justify-center text-lg shadow-sm">L</div>
+          <div>
+            <h1 class="font-bold text-sm sm:text-base leading-tight">Lazuna Chicken — DMS Big Order</h1>
+            <p class="text-[11px] text-red-100 leading-tight" id="activeAccountLabel">Login sebagai: -</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="cloudStatusBadge" class="text-[10px] bg-emerald-500/20 border border-emerald-300/40 text-emerald-100 px-2.5 py-1 rounded-full font-semibold">● Terhubung Cloud</span>
+          <button id="btnRefreshCloud" onclick="fetchFromGoogleSheet(false)" class="bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold px-3 py-1.5 rounded-lg shadow-sm transition">
+            Refresh Cloud
+          </button>
+          <label class="cursor-pointer bg-amber-400 hover:bg-amber-300 text-red-950 text-[11px] font-bold px-3 py-1.5 rounded-lg shadow-sm transition">
+            Upload Menu CSV
+            <input type="file" accept=".csv" class="hidden" onchange="handleMenuCSVUpload(event)" />
+          </label>
+          <button onclick="exportToCSV()" class="bg-red-700/80 hover:bg-red-800 border border-red-500 text-white text-[11px] font-semibold px-3 py-1.5 rounded-lg transition">
+            Ekspor CSV
+          </button>
+          <button onclick="handleLogout()" class="bg-white/15 hover:bg-white/25 text-white text-[11px] font-semibold px-3 py-1.5 rounded-lg transition">
+            Keluar
+          </button>
+        </div>
+      </div>
+
+      <!-- NAVIGATION TABS -->
+      <nav class="bg-white text-slate-600 border-b border-slate-200">
+        <div class="max-w-6xl mx-auto px-2 flex text-xs sm:text-sm">
+          <button onclick="switchTab('dashboard')" id="tab-dashboard" class="flex-1 py-2.5 text-center tab-active transition">Dashboard KPI</button>
+          <button onclick="switchTab('input')" id="tab-input" class="flex-1 py-2.5 text-center hover:text-red-600 transition">Input Sales Process</button>
+          <button onclick="switchTab('database')" id="tab-database" class="flex-1 py-2.5 text-center hover:text-red-600 transition">Database Customer (<span id="dbCountBadge">0</span>)</button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="max-w-6xl w-full mx-auto px-4 pt-5 flex-1">
+
+      <!-- TAB 1: DASHBOARD KPI -->
+      <section id="panel-dashboard" class="space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">Ringkasan Performa Hari Ini</h2>
+            <p class="text-xs text-slate-500" id="todayLabel">-</p>
+          </div>
+          <span class="text-[11px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full font-semibold" id="menuStatusBadge">
+            Menu Aktif: 0 item
+          </span>
+        </div>
+
+        <!-- KPI CARDS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Total Net Sales (Payment)</p>
+            <p id="kpiOmzet" class="text-2xl font-extrabold text-red-600 mt-1">Rp 0</p>
+            <p id="kpiOmzetToday" class="text-[11px] text-slate-400 mt-1">Hari ini: Rp 0</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">TC Hari Ini (No. HP Unik)</p>
+            <p id="kpiTC" class="text-2xl font-extrabold text-slate-800 mt-1">0</p>
+            <p id="kpiTCSub" class="text-[11px] text-slate-400 mt-1">dari 0 transaksi payment hari ini</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">APC Hari Ini</p>
+            <p id="kpiAPC" class="text-2xl font-extrabold text-amber-600 mt-1">Rp 0</p>
+            <p class="text-[11px] text-slate-400 mt-1">Rata-rata belanja per TC unik</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Total Database Customer</p>
+            <p id="kpiTotalCust" class="text-2xl font-extrabold text-slate-800 mt-1">0</p>
+            <p id="kpiPipelineSub" class="text-[11px] text-slate-400 mt-1">0 Payment selesai</p>
+          </div>
+        </div>
+
+        <!-- SVG & HTML/CSS CHARTS (ZERO EXTERNAL DEPENDENCY) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Bar Chart Sumber Customer -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h3 class="text-sm font-bold text-slate-800 mb-4">Sumber Customer</h3>
+            <div id="sourceChartContainer" class="space-y-3"></div>
+          </div>
+
+          <!-- Donut Chart Pipeline Status -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h3 class="text-sm font-bold text-slate-800 mb-4">Distribusi Pipeline Sales</h3>
+            <div class="flex flex-col sm:flex-row items-center gap-6">
+              <div id="pipelineDonutContainer" class="w-40 h-40 shrink-0 flex items-center justify-center"></div>
+              <div id="pipelineLegendContainer" class="flex-1 w-full space-y-2 text-xs"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: INPUT SALES PROCESS -->
+      <section id="panel-input" class="hidden space-y-5">
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs text-amber-900">
+          <b>Aturan Wajib Berurutan:</b> Setiap customer wajib melewati tahap <b>Leads → Prospek → Hot Prospek → Payment</b> secara berurutan sebelum data Payment dapat diinput.
+        </div>
+
+        <!-- STEP SELECTOR -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button onclick="selectStep('leads')" id="btn-step-leads" class="py-2.5 px-3 rounded-xl text-xs font-bold border border-red-600 bg-red-600 text-white shadow-sm transition">A. LEADS</button>
+          <button onclick="selectStep('prospek')" id="btn-step-prospek" class="py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition">B. PROSPEK</button>
+          <button onclick="selectStep('hot')" id="btn-step-hot" class="py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition">C. HOT PROSPEK</button>
+          <button onclick="selectStep('payment')" id="btn-step-payment" class="py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition">D. PAYMENT</button>
+        </div>
+
+        <!-- FORM A: LEADS -->
+        <div id="form-step-leads" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm overflow-visible">
+          <h3 class="text-sm font-bold text-slate-800 mb-4">Form A — Input Database Leads</h3>
+          <form onsubmit="submitLeads(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Customer <span class="text-red-500">*</span></label>
+                <input id="leadNama" type="text" required placeholder="Contoh: Ibu Rina / PT Bosowa"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-red-500" />
+              </div>
+
+              <!-- HANYA 1 INPUT NO HP/WA DENGAN PREFIX '0' -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor HP/WA yang Valid <span class="text-red-500">*</span></label>
+                <div class="flex rounded-xl border border-slate-300 overflow-hidden focus-within:ring-2 focus-within:ring-red-500 bg-white">
+                  <span class="bg-slate-100 border-r border-slate-200 px-3.5 py-2.5 text-sm font-bold text-slate-700 flex items-center">0</span>
+                  <input id="leadHp" type="tel" required pattern="[0-9]{8,13}" placeholder="81234567890"
+                    oninput="this.value = this.value.replace(/[^0-9]/g, '').replace(/^0+/, '')"
+                    class="flex-1 px-3 py-2.5 text-sm outline-none" />
+                </div>
+                <p class="text-[10px] text-slate-400 mt-1">Masukkan angka setelah angka 0, contoh: 81234567890.</p>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Sumber Customer <span class="text-red-500">*</span></label>
+              <select id="leadSumber" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white outline-none focus:ring-2 focus:ring-red-500">
+                <option value="">-- Pilih Sumber Customer --</option>
+                <option value="Database">Database</option>
+                <option value="Referensi">Referensi</option>
+                <option value="Komunitas">Komunitas</option>
+                <option value="Iklan">Iklan</option>
+                <option value="Walk In Store">Walk In Store</option>
+                <option value="Canvassing Offline">Canvassing Offline</option>
+                <option value="Canvassing Online">Canvassing Online</option>
+              </select>
+            </div>
+
+            <button type="submit" class="w-full sm:w-auto px-6 py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold text-sm rounded-xl shadow-sm transition">
+              INPUT ke sistem
+            </button>
+          </form>
+        </div>
+
+        <!-- FORM B: PROSPEK -->
+        <div id="form-step-prospek" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm overflow-visible">
+          <h3 class="text-sm font-bold text-slate-800 mb-4">Form B — Update Status Prospek</h3>
+          <form onsubmit="submitProspek(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Customer (Dari Daftar Leads) <span class="text-red-500">*</span></label>
+              <select id="prospekCustSelect" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white outline-none focus:ring-2 focus:ring-red-500">
+                <option value="">-- Pilih Customer --</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 overflow-visible">
+              <!-- Searchable Dropdown Kategori Menu -->
+              <div class="relative" id="dd-wrap-prospek-kat">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Pilihan Kategori Menu yang Diminati <span class="text-red-500">*</span></label>
+                <input type="text" id="prospekKatInput" autocomplete="off" placeholder="Cari atau pilih kategori menu..."
+                  onfocus="openSearchDD('prospek-kat')" oninput="filterSearchDD('prospek-kat')"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white outline-none focus:ring-2 focus:ring-red-500" />
+                <div id="dd-list-prospek-kat" class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-300 rounded-xl shadow-xl z-50 dropdown-scroll"></div>
+              </div>
+
+              <!-- Searchable Dropdown Menu -->
+              <div class="relative" id="dd-wrap-prospek-menu">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Pilihan Menu yang Diminati <span class="text-red-500">*</span></label>
+                <input type="text" id="prospekMenuInput" autocomplete="off" placeholder="Pilih kategori dulu, lalu cari menu..."
+                  onfocus="openSearchDD('prospek-menu')" oninput="filterSearchDD('prospek-menu')"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white outline-none focus:ring-2 focus:ring-red-500" />
+                <div id="dd-list-prospek-menu" class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-300 rounded-xl shadow-xl z-50 dropdown-scroll"></div>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full sm:w-auto px-6 py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold text-sm rounded-xl shadow-sm transition">
+              INPUT ke sistem
+            </button>
+          </form>
+        </div>
+
+        <!-- FORM C: HOT PROSPEK -->
+        <div id="form-step-hot" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm overflow-visible">
+          <h3 class="text-sm font-bold text-slate-800 mb-4">Form C — Update Status Hot Prospek</h3>
+          <form onsubmit="submitHotProspek(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Customer (Dari Daftar Prospek) <span class="text-red-500">*</span></label>
+                <select id="hotCustSelect" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white outline-none focus:ring-2 focus:ring-red-500">
+                  <option value="">-- Pilih Customer --</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Plan Waktu Pengambilan <span class="text-red-500">*</span></label>
+                <input id="hotPlanDate" type="date" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white outline-none focus:ring-2 focus:ring-red-500" />
+              </div>
+            </div>
+            <button type="submit" class="w-full sm:w-auto px-6 py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold text-sm rounded-xl shadow-sm transition">
+              INPUT ke sistem
+            </button>
+          </form>
+        </div>
+
+        <!-- FORM D: PAYMENT -->
+        <div id="form-step-payment" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm overflow-visible">
+          <h3 class="text-sm font-bold text-slate-800 mb-4">Form D — Input Payment (Wajib Selesai Leads, Prospek & Hot Prospek)</h3>
+          <form onsubmit="submitPayment(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Customer (Dari Daftar Hot Prospek) <span class="text-red-500">*</span></label>
+              <select id="payCustSelect" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white outline-none focus:ring-2 focus:ring-red-500">
+                <option value="">-- Pilih Customer --</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 overflow-visible">
+              <div class="relative" id="dd-wrap-pay-kat">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Pilihan Kategori Menu yang Fix di Order <span class="text-red-500">*</span></label>
+                <input type="text" id="payKatInput" autocomplete="off" placeholder="Cari atau pilih kategori menu..."
+                  onfocus="openSearchDD('pay-kat')" oninput="filterSearchDD('pay-kat')"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white outline-none focus:ring-2 focus:ring-red-500" />
+                <div id="dd-list-pay-kat" class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-300 rounded-xl shadow-xl z-50 dropdown-scroll"></div>
+              </div>
+
+              <div class="relative" id="dd-wrap-pay-menu">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Pilihan Menu yang Fix di Order <span class="text-red-500">*</span></label>
+                <input type="text" id="payMenuInput" autocomplete="off" placeholder="Pilih kategori dulu, lalu cari menu..."
+                  onfocus="openSearchDD('pay-menu')" oninput="filterSearchDD('pay-menu')"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white outline-none focus:ring-2 focus:ring-red-500" />
+                <div id="dd-list-pay-menu" class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-300 rounded-xl shadow-xl z-50 dropdown-scroll"></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Harga Per Porsi (Rp)</label>
+                <input id="payHarga" type="number" readonly value="0" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-bold readonly-box outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Diskon Per Porsi (Rp)</label>
+                <input id="payDiskon" type="number" min="0" value="0" oninput="recalcPayment()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white outline-none focus:ring-2 focus:ring-red-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Net Sales Per Porsi (Rp)</label>
+                <input id="payNetPerPorsi" type="number" readonly value="0" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-bold readonly-box outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Qty Orderan <span class="text-red-500">*</span></label>
+                <input id="payQty" type="number" min="1" required value="1" oninput="recalcPayment()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white outline-none focus:ring-2 focus:ring-red-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Total Net Sales (Rp)</label>
+                <input id="payTotalNetDisplay" type="text" readonly value="Rp 0" class="w-full rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-base font-extrabold text-red-700 outline-none cursor-not-allowed" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Store Pengambilan <span class="text-red-500">*</span></label>
+                <select id="payStore" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white outline-none focus:ring-2 focus:ring-red-500">
+                  <option value="">-- Pilih Store --</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Waktu Fix Pengambilan <span class="text-red-500">*</span></label>
+                <input id="payFixDate" type="date" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white outline-none focus:ring-2 focus:ring-red-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Apakah ada Ongkir? <span class="text-red-500">*</span></label>
+                <select id="payOngkir" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white outline-none focus:ring-2 focus:ring-red-500">
+                  <option value="TIDAK">TIDAK</option>
+                  <option value="YA">YA</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full sm:w-auto px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-sm transition">
+              INPUT ke sistem
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 3: DATABASE CUSTOMER -->
+      <section id="panel-database" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-slate-800">Database Customer & Progres 4 Tahap</h2>
+            <div class="flex flex-wrap gap-2">
+              <input id="dbSearch" type="text" oninput="renderDatabaseTable()" placeholder="Cari nama / no. HP..."
+                class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-red-500" />
+              <select id="dbFilterStatus" onchange="renderDatabaseTable()" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white outline-none focus:ring-2 focus:ring-red-500">
+                <option value="ALL">Semua Status</option>
+                <option value="LEADS">Leads</option>
+                <option value="PROSPEK">Prospek</option>
+                <option value="HOT PROSPEK">Hot Prospek</option>
+                <option value="PAYMENT">Payment</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-slate-600 border-b border-slate-200">
+                  <th class="p-2.5">Customer & No. HP</th>
+                  <th class="p-2.5">Sumber</th>
+                  <th class="p-2.5">Sales</th>
+                  <th class="p-2.5">Status</th>
+                  <th class="p-2.5">Menu / Qty</th>
+                  <th class="p-2.5 text-right">Total Net Sales</th>
+                  <th class="p-2.5 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="dbTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL TIMELINE CUSTOMER -->
+  <div id="timelineModal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-slate-800 text-sm">Detail Riwayat Proses Sales</h3>
+        <button onclick="closeTimelineModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+      <div id="timelineContent" class="space-y-2.5 text-xs"></div>
+      <button onclick="closeTimelineModal()" class="w-full py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold text-slate-700">Tutup</button>
+    </div>
+  </div>
+
+  <script>
+    // =====================================================
+    // 1. KONFIGURASI AKUN (4 SALES + 1 ADMIN)
+    // =====================================================
+    const USERS = {
+      sales1: { pass: 'sales1', name: 'Sales 1', role: 'sales' },
+      sales2: { pass: 'sales2', name: 'Sales 2', role: 'sales' },
+      sales3: { pass: 'sales3', name: 'Sales 3', role: 'sales' },
+      sales4: { pass: 'sales4', name: 'Sales 4', role: 'sales' },
+      admin:  { pass: 'admin123', name: 'Admin / Manajer', role: 'admin' }
+    };
+
+    // =====================================================
+    // 2. MASTER 41 STORE RESMI LAZUNA CHICKEN
+    // =====================================================
+    const STORES_DATA = [
+      "PERDOS","TALASALAPANG","BTP","PERINTIS VII","PACCERAKKANG","TAMALATE","DG.TATA","ANTANG","GOA RIA","SUNU",
+      "PANAKKUKANG","MAPPAODDANG","ABDESIR","RAPPOCINI","TINUMBU","SAMATA","AGUS SALIM","BARUGA","BTP BLOK E","CENDRAWASIH",
+      "URIP","PALLANGGA","PETTUADAE","BONTOA","URIP 286","VILLA MUTIARA","PAJJAIANG","HAMZY","BULUKUMBA","ANDI DJEMMA",
+      "MANNURUKI","BATUA RAYA","SULTAN HASANUDDIN","NIPA-NIPA","HERTASNING AROEPPALA","ALAUDDIN","TAMALATE 2","KERUNG-KERUNG",
+      "BUNG","BANTAENG","PERINTIS DAYA"
+    ];
+
+    // =====================================================
+    // 3. DEFAULT MENU DATA (Bisa di-overwrite via Upload DATABASE_MENU.csv)
+    // =====================================================
+    const DEFAULT_MENU_DATA = [
+      { kategori: "A LA CARTE", menu: "AIR MINERAL", harga: 5000 },
+      { kategori: "A LA CARTE", menu: "ES BLACKCURRANT", harga: 11000 },
+      { kategori: "A LA CARTE", menu: "ES GREENTEA", harga: 11000 },
+      { kategori: "A LA CARTE", menu: "ES JERUK PERAS", harga: 5000 },
+      { kategori: "A LA CARTE", menu: "ES LEMO SPESIAL", harga: 5000 },
+      { kategori: "A LA CARTE", menu: "ES LEMONTEA", harga: 11000 },
+      { kategori: "A LA CARTE", menu: "ES TEH", harga: 5000 },
+      { kategori: "A LA CARTE", menu: "ES THAITEA", harga: 11000 },
+      { kategori: "A LA CARTE", menu: "AYAM CRISPY LAVA FIRE", harga: 21000 },
+      { kategori: "A LA CARTE", menu: "AYAM CRISPY LAVA SMOKY", harga: 18000 },
+      { kategori: "A LA CARTE", menu: "AYAM CRISPY LAVA FIRE CHEESE", harga: 25000 },
+      { kategori: "PAKET HEMAT", menu: "PAKET HEMAT 1 (NASI + AYAM + ES TEH)", harga: 18000 },
+      { kategori: "PAKET HEMAT", menu: "PAKET HEMAT 2 (NASI + DADA + ES TEH)", harga: 21000 },
+      { kategori: "GEPREK SERIES", menu: "GEPREK ORIGINAL", harga: 20000 },
+      { kategori: "GEPREK SERIES", menu: "GEPREK MOZARELLA", harga: 26000 },
+      { kategori: "LAVA SERIES", menu: "LAVA FIRE COMBO", harga: 27000 },
+      { kategori: "MIE SERIES", menu: "MIE GORENG CRISPY", harga: 19000 },
+      { kategori: "PAKET HEMAT MIE", menu: "PAKET HEMAT MIE + ES TEH", harga: 22000 },
+      { kategori: "SNACKS", menu: "KENTANG SHOESTRING", harga: 12000 },
+      { kategori: "ZUNAKIDS MEAL", menu: "ZUNAKIDS BOX", harga: 25000 }
+    ];
+
+    const STORAGE_KEY_RECORDS = 'lazuna_dms_bigorder_clean_v1';
+    const STORAGE_KEY_MENU = 'lazuna_dms_menu_csv_v1';
+
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwu5PmqBjH_a2pj_U5dSH2FcXY17maNQerNEgumjwuQsmVrX30NVBm1Pc-Nq_KuNeZlAQ/exec";
+
+    let MENU_DATA = [];
+    let currentUser = null;
+    let records = [];
+
+    function normalizeDateStr(val) {
+      if (!val) return '';
+      const s = String(val);
+      return s.includes('T') ? s.slice(0, 10) : s;
+    }
+
+    function mapRowFromSheet(row) {
+      return {
+        id: Number(row.ID) || row.ID || Date.now(),
+        sales: String(row.Sales || '').trim().toLowerCase(),
+        nama: String(row.Nama_Customer || '').trim(),
+        hp: normalizePhone(row.No_HP || ''),
+        sumber: String(row.Sumber || '').trim(),
+        status: String(row.Status || 'LEADS').trim().toUpperCase(),
+        leadsDate: normalizeDateStr(row.Tgl_Leads),
+        prospekDate: normalizeDateStr(row.Tgl_Prospek),
+        prospekKat: String(row.Kat_Prospek || '').trim(),
+        prospekMenu: String(row.Menu_Prospek || '').trim(),
+        hotDate: normalizeDateStr(row.Tgl_Hot),
+        planDate: normalizeDateStr(row.Plan_Ambil),
+        paymentDate: normalizeDateStr(row.Tgl_Payment),
+        payKat: String(row.Kat_Fix || '').trim(),
+        payMenu: String(row.Menu_Fix || '').trim(),
+        harga: Number(row.Harga) || 0,
+        diskon: Number(row.Diskon) || 0,
+        netPerPorsi: Number(row.Net_Per_Porsi) || 0,
+        qty: Number(row.Qty) || 0,
+        totalNet: Number(row.Total_Net_Sales) || 0,
+        store: String(row.Store || '').trim(),
+        fixDate: normalizeDateStr(row.Tgl_Fix),
+        ongkir: String(row.Ongkir || '').trim()
+      };
+    }
+
+    async function fetchFromGoogleSheet(silent = false) {
+      const btn = document.getElementById('btnRefreshCloud');
+      const badge = document.getElementById('cloudStatusBadge');
+      if (btn) btn.textContent = 'Memuat...';
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const result = await res.json();
+        if (result.status === 'ok' && Array.isArray(result.data)) {
+          records = result.data.map(mapRowFromSheet).reverse();
+          saveRecords();
+          refreshAllViews();
+          if (badge) {
+            badge.textContent = '● Terhubung Cloud';
+            badge.className = 'text-[10px] bg-emerald-500/20 border border-emerald-300/40 text-emerald-100 px-2.5 py-1 rounded-full font-semibold';
+          }
+          if (!silent) showToast(`Data Cloud diperbarui (${records.length} customer)!`);
+        }
+      } catch (err) {
+        console.error(err);
+        if (badge) {
+          badge.textContent = '● Mode Offline (Cache)';
+          badge.className = 'text-[10px] bg-amber-500/30 border border-amber-300/50 text-amber-100 px-2.5 py-1 rounded-full font-semibold';
+        }
+        if (!silent) showToast('Gagal memuat dari Cloud, menampilkan cache lokal.', 'error');
+      } finally {
+        if (btn) btn.textContent = 'Refresh Cloud';
+      }
+    }
+
+    async function syncRecordToSheet(rec) {
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(rec)
+        });
+        const result = await res.json();
+        if (result.status !== 'ok') throw new Error(result.message || 'Gagal sinkronisasi ke Cloud');
+        const badge = document.getElementById('cloudStatusBadge');
+        if (badge) {
+          badge.textContent = '● Terhubung Cloud';
+          badge.className = 'text-[10px] bg-emerald-500/20 border border-emerald-300/40 text-emerald-100 px-2.5 py-1 rounded-full font-semibold';
+        }
+        return result;
+      } catch (err) {
+        console.error(err);
+        showToast('Tersimpan lokal, gagal sinkron ke Cloud: ' + err.message, 'error');
+        return null;
+      }
+    }
+
+    function getTodayISO() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function normalizePhone(raw) {
+      const digits = String(raw || '').replace(/[^0-9]/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('62')) return '0' + digits.slice(2);
+      if (digits.startsWith('0')) return digits;
+      return '0' + digits;
+    }
+
+    function formatRupiah(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function showToast(msg, type = 'success') {
+      const c = document.getElementById('toastContainer');
+      const div = document.createElement('div');
+      const bg = type === 'error' ? 'bg-red-600 text-white' : type === 'info' ? 'bg-slate-800 text-white' : 'bg-emerald-600 text-white';
+      div.className = `toast-enter pointer-events-auto rounded-xl px-4 py-2.5 text-xs font-semibold shadow-lg ${bg}`;
+      div.textContent = msg;
+      c.appendChild(div);
+      setTimeout(() => { div.remove(); }, 3200);
+    }
+
+    function loadInitialData() {
+      const savedMenu = localStorage.getItem(STORAGE_KEY_MENU);
+      if (savedMenu) {
+        try { MENU_DATA = JSON.parse(savedMenu); } catch (e) { MENU_DATA = [...DEFAULT_MENU_DATA]; }
+      } else {
+        MENU_DATA = [...DEFAULT_MENU_DATA];
+      }
+
+      const savedRec = localStorage.getItem(STORAGE_KEY_RECORDS);
+      if (savedRec) {
+        try { records = JSON.parse(savedRec); } catch (e) { records = []; }
+      } else {
+        const today = getTodayISO();
+        records = [
+          {
+            id: 1001, sales: 'sales1', nama: 'PT Bosowa Mandiri (Order 1)', hp: '081244556677', sumber: 'Database',
+            status: 'PAYMENT', leadsDate: today, prospekDate: today, hotDate: today, paymentDate: today,
+            prospekKat: 'PAKET HEMAT', prospekMenu: 'PAKET HEMAT 1 (NASI + AYAM + ES TEH)',
+            planDate: today, payKat: 'PAKET HEMAT', payMenu: 'PAKET HEMAT 1 (NASI + AYAM + ES TEH)',
+            harga: 18000, diskon: 1000, netPerPorsi: 17000, qty: 50, totalNet: 850000,
+            store: 'PERDOS', fixDate: today, ongkir: 'YA'
+          },
+          {
+            id: 1002, sales: 'sales1', nama: 'PT Bosowa Mandiri (Order 2)', hp: '081244556677', sumber: 'Database',
+            status: 'PAYMENT', leadsDate: today, prospekDate: today, hotDate: today, paymentDate: today,
+            prospekKat: 'A LA CARTE', prospekMenu: 'ES TEH',
+            planDate: today, payKat: 'A LA CARTE', payMenu: 'ES TEH',
+            harga: 5000, diskon: 0, netPerPorsi: 5000, qty: 50, totalNet: 250000,
+            store: 'PERDOS', fixDate: today, ongkir: 'TIDAK'
+          },
+          {
+            id: 1003, sales: 'sales1', nama: 'Ibu Rina', hp: '085211229900', sumber: 'Referensi',
+            status: 'PAYMENT', leadsDate: today, prospekDate: today, hotDate: today, paymentDate: today,
+            prospekKat: 'GEPREK SERIES', prospekMenu: 'GEPREK ORIGINAL',
+            planDate: today, payKat: 'GEPREK SERIES', payMenu: 'GEPREK ORIGINAL',
+            harga: 20000, diskon: 0, netPerPorsi: 20000, qty: 30, totalNet: 600000,
+            store: 'TALASALAPANG', fixDate: today, ongkir: 'TIDAK'
+          }
+        ];
+        saveRecords();
+      }
+      updateMenuStatusBadge();
+    }
+
+    function saveRecords() {
+      localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
+    }
+
+    function updateMenuStatusBadge() {
+      const cats = new Set(MENU_DATA.map(m => m.kategori)).size;
+      const el = document.getElementById('menuStatusBadge');
+      if (el) el.textContent = `Menu Aktif: ${MENU_DATA.length} item (${cats} kategori)`;
+    }
+
+    // =====================================================
+    // 4. LOGIN / LOGOUT
+    // =====================================================
+    function quickFill(u, p) {
+      document.getElementById('loginUser').value = u;
+      document.getElementById('loginPass').value = p;
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('loginUser').value.trim().toLowerCase();
+      const p = document.getElementById('loginPass').value;
+      if (USERS[u] && USERS[u].pass === p) {
+        currentUser = { username: u, ...USERS[u] };
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('appShell').classList.remove('hidden');
+        document.getElementById('activeAccountLabel').textContent = `Login: ${currentUser.name}`;
+        document.getElementById('todayLabel').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        populateStores();
+        refreshAllViews();
+        fetchFromGoogleSheet(true);
+        showToast(`Selamat datang, ${currentUser.name}!`);
+      } else {
+        showToast('Username atau Password salah!', 'error');
+      }
+    }
+
+    function handleLogout() {
+      currentUser = null;
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+    }
+
+    function getVisibleRecords() {
+      if (!currentUser) return [];
+      if (currentUser.role === 'admin') return records;
+      return records.filter(r => r.sales === currentUser.username);
+    }
+
+    // =====================================================
+    // 5. NAVIGATION TABS & STEPS
+    // =====================================================
+    function switchTab(tab) {
+      ['dashboard', 'input', 'database'].forEach(t => {
+        document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`tab-${t}`).classList.toggle('tab-active', t === tab);
+      });
+      if (tab === 'dashboard') renderDashboard();
+      if (tab === 'input') populateCustomerDropdowns();
+      if (tab === 'database') renderDatabaseTable();
+    }
+
+    function selectStep(step) {
+      ['leads', 'prospek', 'hot', 'payment'].forEach(s => {
+        document.getElementById(`form-step-${s}`).classList.toggle('hidden', s !== step);
+        const btn = document.getElementById(`btn-step-${s}`);
+        if (s === step) {
+          btn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold border border-red-600 bg-red-600 text-white shadow-sm transition';
+        } else {
+          btn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition';
+        }
+      });
+      populateCustomerDropdowns();
+    }
+
+    function populateStores() {
+      const sel = document.getElementById('payStore');
+      sel.innerHTML = '<option value="">-- Pilih Store --</option>';
+      STORES_DATA.forEach(st => {
+        const opt = document.createElement('option');
+        opt.value = st;
+        opt.textContent = st;
+        sel.appendChild(opt);
+      });
+    }
+
+    function populateCustomerDropdowns() {
+      const list = getVisibleRecords();
+
+      const prospekSel = document.getElementById('prospekCustSelect');
+      const leadsOnly = list.filter(r => r.status === 'LEADS');
+      prospekSel.innerHTML = '<option value="">-- Pilih Customer (Leads) --</option>' +
+        leadsOnly.map(r => `<option value="${r.id}">${r.nama} — ${r.hp}</option>`).join('');
+
+      const hotSel = document.getElementById('hotCustSelect');
+      const prospekOnly = list.filter(r => r.status === 'PROSPEK');
+      hotSel.innerHTML = '<option value="">-- Pilih Customer (Prospek) --</option>' +
+        prospekOnly.map(r => `<option value="${r.id}">${r.nama} — ${r.hp}</option>`).join('');
+
+      const paySel = document.getElementById('payCustSelect');
+      const hotOnly = list.filter(r => r.status === 'HOT PROSPEK');
+      paySel.innerHTML = '<option value="">-- Pilih Customer (Hot Prospek) --</option>' +
+        hotOnly.map(r => `<option value="${r.id}">${r.nama} — ${r.hp}</option>`).join('');
+    }
+
+    // =====================================================
+    // 6. UPLOAD CSV DATABASE MENU (KOLOM C, D, F)
+    // =====================================================
+    function handleMenuCSVUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const text = e.target.result;
+        const lines = text.split(/\r?\n/).filter(l => l.trim());
+        const parsed = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCSVLine(lines[i]);
+          if (cols.length < 6) continue;
+          const kat = (cols[2] || '').trim();
+          const menu = (cols[3] || '').trim();
+          const hargaRaw = (cols[5] || '').replace(/[^0-9]/g, '');
+          const harga = parseInt(hargaRaw, 10) || 0;
+          if (!kat || !menu || kat.toUpperCase() === 'CATEGORY' || kat.toUpperCase() === 'MENU') continue;
+          parsed.push({ kategori: kat, menu: menu, harga: harga });
+        }
+        if (parsed.length > 0) {
+          MENU_DATA = parsed;
+          localStorage.setItem(STORAGE_KEY_MENU, JSON.stringify(MENU_DATA));
+          updateMenuStatusBadge();
+          showToast(`Berhasil memuat ${parsed.length} menu dari CSV!`);
+        } else {
+          showToast('Tidak ada data menu valid ditemukan di file CSV.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function parseCSVLine(line) {
+      const result = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+          else inQuotes = !inQuotes;
+        } else if (ch === ',' && !inQuotes) {
+          result.push(cur); cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      result.push(cur);
+      return result;
+    }
+
+    // =====================================================
+    // 7. SEARCHABLE DROPDOWN (LEGA & NYAMAN)
+    // =====================================================
+    function openSearchDD(key) {
+      closeAllSearchDD();
+      filterSearchDD(key);
+      document.getElementById(`dd-list-${key}`).classList.remove('hidden');
+    }
+
+    function closeAllSearchDD() {
+      ['prospek-kat', 'prospek-menu', 'pay-kat', 'pay-menu'].forEach(k => {
+        const el = document.getElementById(`dd-list-${k}`);
+        if (el) el.classList.add('hidden');
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      const inside = ['prospek-kat', 'prospek-menu', 'pay-kat', 'pay-menu'].some(k => {
+        const wrap = document.getElementById(`dd-wrap-${k}`);
+        return wrap && wrap.contains(e.target);
+      });
+      if (!inside) closeAllSearchDD();
+    });
+
+    function filterSearchDD(key) {
+      const listEl = document.getElementById(`dd-list-${key}`);
+      let options = [];
+
+      if (key === 'prospek-kat' || key === 'pay-kat') {
+        const inputId = key === 'prospek-kat' ? 'prospekKatInput' : 'payKatInput';
+        const q = (document.getElementById(inputId).value || '').toLowerCase();
+        const cats = [...new Set(MENU_DATA.map(m => m.kategori))].sort();
+        options = cats.filter(c => c.toLowerCase().includes(q)).map(c => ({ label: c, value: c }));
+      } else {
+        const isProspek = key === 'prospek-menu';
+        const katVal = document.getElementById(isProspek ? 'prospekKatInput' : 'payKatInput').value.trim();
+        const q = (document.getElementById(isProspek ? 'prospekMenuInput' : 'payMenuInput').value || '').toLowerCase();
+        options = MENU_DATA
+          .filter(m => (!katVal || m.kategori.toLowerCase() === katVal.toLowerCase()) && m.menu.toLowerCase().includes(q))
+          .map(m => ({ label: `${m.menu} — ${formatRupiah(m.harga)}`, value: m.menu, harga: m.harga }));
+      }
+
+      if (options.length === 0) {
+        listEl.innerHTML = '<div class="px-3.5 py-3 text-xs text-slate-400 text-center">Tidak ada data cocok</div>';
+        return;
+      }
+
+      listEl.innerHTML = options.map(opt => {
+        const safeVal = opt.value.replace(/'/g, "\\'");
+        const h = opt.harga || 0;
+        return `<div onclick="selectSearchDD('${key}','${safeVal}',${h})"
+          class="px-3.5 py-2.5 text-sm text-slate-700 hover:bg-red-50 hover:text-red-700 cursor-pointer border-b border-slate-100 last:border-b-0 transition">
+          ${opt.label}
+        </div>`;
+      }).join('');
+    }
+
+    function selectSearchDD(key, value, harga) {
+      if (key === 'prospek-kat') {
+        document.getElementById('prospekKatInput').value = value;
+        document.getElementById('prospekMenuInput').value = '';
+      } else if (key === 'prospek-menu') {
+        document.getElementById('prospekMenuInput').value = value;
+      } else if (key === 'pay-kat') {
+        document.getElementById('payKatInput').value = value;
+        document.getElementById('payMenuInput').value = '';
+        document.getElementById('payHarga').value = 0;
+        recalcPayment();
+      } else if (key === 'pay-menu') {
+        document.getElementById('payMenuInput').value = value;
+        document.getElementById('payHarga').value = harga || 0;
+        recalcPayment();
+      }
+      closeAllSearchDD();
+    }
+
+    function recalcPayment() {
+      const harga = parseFloat(document.getElementById('payHarga').value) || 0;
+      const diskon = parseFloat(document.getElementById('payDiskon').value) || 0;
+      const qty = parseFloat(document.getElementById('payQty').value) || 0;
+      const netPerPorsi = Math.max(0, harga - diskon);
+      const totalNet = netPerPorsi * qty;
+      document.getElementById('payNetPerPorsi').value = netPerPorsi;
+      document.getElementById('payTotalNetDisplay').value = formatRupiah(totalNet);
+    }
+
+    // =====================================================
+    // 8. SUBMIT 4 TAHAP BERURUTAN
+    // =====================================================
+    function submitLeads(e) {
+      e.preventDefault();
+      const nama = document.getElementById('leadNama').value.trim();
+      const hpRaw = document.getElementById('leadHp').value.trim();
+      const hp = normalizePhone(hpRaw);
+      const sumber = document.getElementById('leadSumber').value;
+      if (!nama || hp.length < 9 || !sumber) {
+        showToast('Lengkapi data Leads dengan benar!', 'error');
+        return;
+      }
+      const newRec = {
+        id: Date.now(),
+        sales: currentUser.username,
+        nama, hp, sumber,
+        status: 'LEADS',
+        leadsDate: getTodayISO(),
+        prospekDate: '', hotDate: '', paymentDate: '',
+        prospekKat: '', prospekMenu: '',
+        planDate: '', payKat: '', payMenu: '',
+        harga: 0, diskon: 0, netPerPorsi: 0, qty: 0, totalNet: 0,
+        store: '', fixDate: '', ongkir: ''
+      };
+      records.unshift(newRec);
+      saveRecords();
+      e.target.reset();
+      refreshAllViews();
+      syncRecordToSheet(newRec);
+      showToast(`Leads "${nama}" disimpan & disinkronkan ke Cloud!`);
+    }
+
+    function submitProspek(e) {
+      e.preventDefault();
+      const id = parseInt(document.getElementById('prospekCustSelect').value);
+      const kat = document.getElementById('prospekKatInput').value.trim();
+      const menu = document.getElementById('prospekMenuInput').value.trim();
+      const rec = records.find(r => r.id === id);
+      if (!rec || !kat || !menu) {
+        showToast('Lengkapi pilihan Customer, Kategori, dan Menu!', 'error');
+        return;
+      }
+      rec.status = 'PROSPEK';
+      rec.prospekDate = getTodayISO();
+      rec.prospekKat = kat;
+      rec.prospekMenu = menu;
+      saveRecords();
+      e.target.reset();
+      refreshAllViews();
+      syncRecordToSheet(rec);
+      showToast(`Status "${rec.nama}" naik ke PROSPEK & disinkronkan!`);
+    }
+
+    function submitHotProspek(e) {
+      e.preventDefault();
+      const id = parseInt(document.getElementById('hotCustSelect').value);
+      const planDate = document.getElementById('hotPlanDate').value;
+      const rec = records.find(r => r.id === id);
+      if (!rec || !planDate) {
+        showToast('Lengkapi pilihan Customer dan Plan Waktu Pengambilan!', 'error');
+        return;
+      }
+      rec.status = 'HOT PROSPEK';
+      rec.hotDate = getTodayISO();
+      rec.planDate = planDate;
+      saveRecords();
+      e.target.reset();
+      refreshAllViews();
+      syncRecordToSheet(rec);
+      showToast(`Status "${rec.nama}" naik ke HOT PROSPEK & disinkronkan!`);
+    }
+
+    function submitPayment(e) {
+      e.preventDefault();
+      const id = parseInt(document.getElementById('payCustSelect').value);
+      const rec = records.find(r => r.id === id);
+      if (!rec || !rec.leadsDate || !rec.prospekDate || !rec.hotDate) {
+        showToast('Customer belum menyelesaikan tahap Leads, Prospek, dan Hot Prospek!', 'error');
+        return;
+      }
+      const payKat = document.getElementById('payKatInput').value.trim();
+      const payMenu = document.getElementById('payMenuInput').value.trim();
+      const harga = parseFloat(document.getElementById('payHarga').value) || 0;
+      const diskon = parseFloat(document.getElementById('payDiskon').value) || 0;
+      const qty = parseFloat(document.getElementById('payQty').value) || 0;
+      const netPerPorsi = Math.max(0, harga - diskon);
+      const totalNet = netPerPorsi * qty;
+      const store = document.getElementById('payStore').value;
+      const fixDate = document.getElementById('payFixDate').value;
+      const ongkir = document.getElementById('payOngkir').value;
+
+      if (!payKat || !payMenu || qty < 1 || !store || !fixDate) {
+        showToast('Lengkapi seluruh kolom Payment!', 'error');
+        return;
+      }
+
+      rec.status = 'PAYMENT';
+      rec.paymentDate = getTodayISO();
+      rec.payKat = payKat;
+      rec.payMenu = payMenu;
+      rec.harga = harga;
+      rec.diskon = diskon;
+      rec.netPerPorsi = netPerPorsi;
+      rec.qty = qty;
+      rec.totalNet = totalNet;
+      rec.store = store;
+      rec.fixDate = fixDate;
+      rec.ongkir = ongkir;
+
+      saveRecords();
+      e.target.reset();
+      document.getElementById('payHarga').value = 0;
+      document.getElementById('payNetPerPorsi').value = 0;
+      document.getElementById('payTotalNetDisplay').value = 'Rp 0';
+      refreshAllViews();
+      syncRecordToSheet(rec);
+      showToast(`Payment "${rec.nama}" dicatat & disinkronkan (${formatRupiah(totalNet)})!`);
+    }
+
+    // =====================================================
+    // 9. DASHBOARD KPI, TC UNIK & SVG CHARTS
+    // =====================================================
+    function renderDashboard() {
+      const list = getVisibleRecords();
+      const today = getTodayISO();
+
+      const paymentsAll = list.filter(r => r.status === 'PAYMENT');
+      const paymentsToday = paymentsAll.filter(r => r.paymentDate === today);
+
+      const totalOmzetAll = paymentsAll.reduce((s, r) => s + (r.totalNet || 0), 0);
+      const totalOmzetToday = paymentsToday.reduce((s, r) => s + (r.totalNet || 0), 0);
+
+      // TC UNIK BERDASARKAN NOMOR HP/WA HARI INI
+      const uniquePhonesToday = new Set(paymentsToday.map(r => normalizePhone(r.hp)).filter(Boolean));
+      const tcUnique = uniquePhonesToday.size;
+      const apcToday = tcUnique > 0 ? totalOmzetToday / tcUnique : 0;
+
+      document.getElementById('kpiOmzet').textContent = formatRupiah(totalOmzetAll);
+      document.getElementById('kpiOmzetToday').textContent = `Hari ini: ${formatRupiah(totalOmzetToday)}`;
+      document.getElementById('kpiTC').textContent = tcUnique;
+      document.getElementById('kpiTCSub').textContent = `dari ${paymentsToday.length} transaksi payment hari ini`;
+      document.getElementById('kpiAPC').textContent = formatRupiah(apcToday);
+      document.getElementById('kpiTotalCust').textContent = list.length;
+      document.getElementById('kpiPipelineSub').textContent = `${paymentsAll.length} Payment selesai`;
+      document.getElementById('dbCountBadge').textContent = list.length;
+
+      // Bar Chart Sumber Customer
+      const sources = ['Database', 'Referensi', 'Komunitas', 'Iklan', 'Walk In Store', 'Canvassing Offline', 'Canvassing Online'];
+      const sourceCounts = sources.map(s => ({ label: s, count: list.filter(r => r.sumber === s).length }));
+      const maxCount = Math.max(1, ...sourceCounts.map(s => s.count));
+      document.getElementById('sourceChartContainer').innerHTML = sourceCounts.map(s => {
+        const pct = Math.round((s.count / maxCount) * 100);
+        return `<div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="font-medium text-slate-700">${s.label}</span>
+            <span class="font-bold text-slate-800">${s.count}</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full bg-red-600 rounded-full transition-all" style="width:${pct}%"></div>
+          </div>
+        </div>`;
+      }).join('');
+
+      // Donut Chart Pipeline SVG
+      const statuses = [
+        { key: 'LEADS', label: 'Leads', color: '#64748b' },
+        { key: 'PROSPEK', label: 'Prospek', color: '#3b82f6' },
+        { key: 'HOT PROSPEK', label: 'Hot Prospek', color: '#f59e0b' },
+        { key: 'PAYMENT', label: 'Payment', color: '#10b981' }
+      ].map(st => ({ ...st, count: list.filter(r => r.status === st.key).length }));
+
+      const total = Math.max(1, list.length);
+      const r = 56;
+      const circ = 2 * Math.PI * r;
+      let offset = 0;
+      const circles = statuses.map(st => {
+        const dash = (st.count / total) * circ;
+        const html = `<circle cx="70" cy="70" r="${r}" fill="transparent" stroke="${st.color}" stroke-width="20"
+          stroke-dasharray="${dash} ${circ - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 70 70)" />`;
+        offset += dash;
+        return html;
+      }).join('');
+
+      document.getElementById('pipelineDonutContainer').innerHTML = `
+        <svg viewBox="0 0 140 140" class="w-full h-full">
+          <circle cx="70" cy="70" r="${r}" fill="transparent" stroke="#f1f5f9" stroke-width="20" />
+          ${list.length > 0 ? circles : ''}
+          <text x="70" y="67" text-anchor="middle" class="fill-slate-800 text-xl font-extrabold">${list.length}</text>
+          <text x="70" y="83" text-anchor="middle" class="fill-slate-400 text-[10px] font-semibold">Customer</text>
+        </svg>`;
+
+      document.getElementById('pipelineLegendContainer').innerHTML = statuses.map(st => `
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full" style="background:${st.color}"></span>
+            <span class="text-slate-700 font-medium">${st.label}</span>
+          </div>
+          <span class="font-bold text-slate-800">${st.count} (${list.length ? Math.round((st.count / list.length) * 100) : 0}%)</span>
+        </div>`).join('');
+    }
+
+    // =====================================================
+    // 10. DATABASE TABLE, TIMELINE MODAL & EXPORT CSV
+    // =====================================================
+    function renderDatabaseTable() {
+      const tbody = document.getElementById('dbTableBody');
+      const q = (document.getElementById('dbSearch').value || '').toLowerCase();
+      const f = document.getElementById('dbFilterStatus').value;
+      const list = getVisibleRecords().filter(r => {
+        const matchQ = r.nama.toLowerCase().includes(q) || r.hp.includes(q);
+        return matchQ && (f === 'ALL' || r.status === f);
+      });
+
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-slate-400">Belum ada data customer.</td></tr>';
+        return;
+      }
+
+      const badge = (st) => {
+        if (st === 'PAYMENT') return 'bg-emerald-100 text-emerald-700 border-emerald-200';
+        if (st === 'HOT PROSPEK') return 'bg-amber-100 text-amber-800 border-amber-200';
+        if (st === 'PROSPEK') return 'bg-blue-100 text-blue-700 border-blue-200';
+        return 'bg-slate-100 text-slate-700 border-slate-200';
+      };
+
+      tbody.innerHTML = list.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-2.5"><div class="font-bold text-slate-800">${r.nama}</div><div class="text-[11px] text-slate-500">${r.hp}</div></td>
+          <td class="p-2.5">${r.sumber}</td>
+          <td class="p-2.5 font-medium">${r.sales}</td>
+          <td class="p-2.5"><span class="border px-2 py-0.5 rounded-full text-[10px] font-bold ${badge(r.status)}">${r.status}</span></td>
+          <td class="p-2.5">${r.payMenu || r.prospekMenu || '-'}${r.qty ? ` (<b>${r.qty}</b>)` : ''}</td>
+          <td class="p-2.5 text-right font-bold text-slate-800">${r.totalNet ? formatRupiah(r.totalNet) : '-'}</td>
+          <td class="p-2.5 text-center whitespace-nowrap">
+            <button onclick="openTimelineModal(${r.id})" class="text-blue-600 hover:underline font-semibold mr-2">Detail</button>
+            <button onclick="deleteCustomer(${r.id})" class="text-red-500 hover:text-red-700 font-bold">✕</button>
+          </td>
+        </tr>`).join('');
+    }
+
+    function openTimelineModal(id) {
+      const r = records.find(x => x.id === id);
+      if (!r) return;
+      document.getElementById('timelineContent').innerHTML = `
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+          <div class="font-bold text-slate-800 text-sm">${r.nama}</div>
+          <div class="text-slate-500">${r.hp} • ${r.sumber} • Sales: ${r.sales}</div>
+        </div>
+        <div class="space-y-2 pl-2 border-l-2 border-red-200">
+          <div><b>1. Leads:</b> ${r.leadsDate || '-'}</div>
+          <div><b>2. Prospek:</b> ${r.prospekDate ? `${r.prospekDate} (${r.prospekMenu})` : 'Belum selesai'}</div>
+          <div><b>3. Hot Prospek:</b> ${r.hotDate ? `${r.hotDate} (Plan ambil: ${r.planDate})` : 'Belum selesai'}</div>
+          <div><b>4. Payment:</b> ${r.paymentDate ? `${r.paymentDate} — ${r.payMenu} x ${r.qty} = ${formatRupiah(r.totalNet)} (Store: ${r.store}, Ongkir: ${r.ongkir})` : 'Belum selesai'}</div>
+        </div>`;
+      document.getElementById('timelineModal').classList.remove('hidden');
+    }
+
+    function closeTimelineModal() {
+      document.getElementById('timelineModal').classList.add('hidden');
+    }
+
+    function deleteCustomer(id) {
+      if (!confirm('Hapus data customer ini?')) return;
+      records = records.filter(r => r.id !== id);
+      saveRecords();
+      refreshAllViews();
+      showToast('Data customer dihapus.', 'info');
+    }
+
+    function exportToCSV() {
+      const list = getVisibleRecords();
+      if (!list.length) { showToast('Belum ada data untuk diekspor.', 'error'); return; }
+      const headers = ['ID','Sales','Nama','No_HP','Sumber','Status','Tgl_Leads','Tgl_Prospek','Menu_Prospek','Tgl_Hot','Plan_Ambil','Tgl_Payment','Menu_Fix','Harga','Diskon','Net_Per_Porsi','Qty','Total_Net_Sales','Store','Tgl_Fix','Ongkir'];
+      const rows = list.map(r => [
+        r.id, r.sales, r.nama, `'${r.hp}`, r.sumber, r.status, r.leadsDate, r.prospekDate, r.prospekMenu,
+        r.hotDate, r.planDate, r.paymentDate, r.payMenu, r.harga, r.diskon, r.netPerPorsi, r.qty, r.totalNet,
+        r.store, r.fixDate, r.ongkir
+      ].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
+      const blob = new Blob([headers.join(',') + '\n' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `DMS_BigOrder_${currentUser ? currentUser.username : 'all'}_${getTodayISO()}.csv`;
+      a.click();
+      showToast('File CSV berhasil diunduh!');
+    }
+
+    function refreshAllViews() {
+      renderDashboard();
+      populateCustomerDropdowns();
+      renderDatabaseTable();
+    }
+
+    loadInitialData();
+  </script>
+</body>
+</html>
