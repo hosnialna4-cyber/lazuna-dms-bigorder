@@ -52,7 +52,7 @@
       <form onsubmit="handleLogin(event)" class="space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Username Sales / Admin</label>
-          <input id="loginUser" type="text" required placeholder="sales1 / sales2 / sales3 / sales4 / admin"
+          <input id="loginUser" type="text" required placeholder="Masukkan username"
             class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500" />
         </div>
         <div>
@@ -66,16 +66,7 @@
         </button>
       </form>
 
-      <div class="pt-3 border-t border-slate-100">
-        <p class="text-[11px] text-slate-500 font-semibold mb-2 text-center">Akses Cepat Akun Demo:</p>
-        <div class="grid grid-cols-3 gap-1.5 text-[11px]">
-          <button type="button" onclick="quickFill('sales1','sales1')" class="bg-slate-100 hover:bg-red-50 hover:text-red-700 py-1.5 rounded-lg font-semibold transition">sales1</button>
-          <button type="button" onclick="quickFill('sales2','sales2')" class="bg-slate-100 hover:bg-red-50 hover:text-red-700 py-1.5 rounded-lg font-semibold transition">sales2</button>
-          <button type="button" onclick="quickFill('sales3','sales3')" class="bg-slate-100 hover:bg-red-50 hover:text-red-700 py-1.5 rounded-lg font-semibold transition">sales3</button>
-          <button type="button" onclick="quickFill('sales4','sales4')" class="bg-slate-100 hover:bg-red-50 hover:text-red-700 py-1.5 rounded-lg font-semibold transition">sales4</button>
-          <button type="button" onclick="quickFill('admin','admin123')" class="col-span-2 bg-amber-100 text-amber-900 hover:bg-amber-200 py-1.5 rounded-lg font-bold transition">admin (Semua Sales)</button>
-        </div>
-      </div>
+
     </div>
   </div>
 
@@ -431,13 +422,14 @@
     // =====================================================
     // 1. KONFIGURASI AKUN (4 SALES + 1 ADMIN)
     // =====================================================
-    const USERS = {
-      sales1: { pass: 'sales1', name: 'Sales 1', role: 'sales' },
-      sales2: { pass: 'sales2', name: 'Sales 2', role: 'sales' },
-      sales3: { pass: 'sales3', name: 'Sales 3', role: 'sales' },
-      sales4: { pass: 'sales4', name: 'Sales 4', role: 'sales' },
-      admin:  { pass: 'admin123', name: 'Admin / Manajer', role: 'admin' }
-    };
+    // Login menggunakan pencocokan Username + Password
+    const USERS_LIST = [
+      { username: 'Sales1',       pass: 'BigOrder1000', name: 'Sales 1',     role: 'sales' },
+      { username: 'Sales2',       pass: 'BigOrder5000', name: 'Sales 2',     role: 'sales' },
+      { username: 'Sales3',       pass: 'BigOrder7000', name: 'Sales 3',     role: 'sales' },
+      { username: 'Sales4',       pass: 'BigOrder8000', name: 'Sales 4',     role: 'sales' },
+      { username: 'SuperAdminBO', pass: 'BigOrder4%',   name: 'Super Admin', role: 'admin' }
+    ];
 
     // =====================================================
     // 2. MASTER 41 STORE RESMI LAZUNA CHICKEN
@@ -454,30 +446,690 @@
     // 3. DEFAULT MENU DATA (Bisa di-overwrite via Upload DATABASE_MENU.csv)
     // =====================================================
     const DEFAULT_MENU_DATA = [
-      { kategori: "A LA CARTE", menu: "AIR MINERAL", harga: 5000 },
-      { kategori: "A LA CARTE", menu: "ES BLACKCURRANT", harga: 11000 },
-      { kategori: "A LA CARTE", menu: "ES GREENTEA", harga: 11000 },
-      { kategori: "A LA CARTE", menu: "ES JERUK PERAS", harga: 5000 },
-      { kategori: "A LA CARTE", menu: "ES LEMO SPESIAL", harga: 5000 },
-      { kategori: "A LA CARTE", menu: "ES LEMONTEA", harga: 11000 },
-      { kategori: "A LA CARTE", menu: "ES TEH", harga: 5000 },
-      { kategori: "A LA CARTE", menu: "ES THAITEA", harga: 11000 },
-      { kategori: "A LA CARTE", menu: "AYAM CRISPY LAVA FIRE", harga: 21000 },
-      { kategori: "A LA CARTE", menu: "AYAM CRISPY LAVA SMOKY", harga: 18000 },
-      { kategori: "A LA CARTE", menu: "AYAM CRISPY LAVA FIRE CHEESE", harga: 25000 },
-      { kategori: "PAKET HEMAT", menu: "PAKET HEMAT 1 (NASI + AYAM + ES TEH)", harga: 18000 },
-      { kategori: "PAKET HEMAT", menu: "PAKET HEMAT 2 (NASI + DADA + ES TEH)", harga: 21000 },
-      { kategori: "GEPREK SERIES", menu: "GEPREK ORIGINAL", harga: 20000 },
-      { kategori: "GEPREK SERIES", menu: "GEPREK MOZARELLA", harga: 26000 },
-      { kategori: "LAVA SERIES", menu: "LAVA FIRE COMBO", harga: 27000 },
-      { kategori: "MIE SERIES", menu: "MIE GORENG CRISPY", harga: 19000 },
-      { kategori: "PAKET HEMAT MIE", menu: "PAKET HEMAT MIE + ES TEH", harga: 22000 },
-      { kategori: "SNACKS", menu: "KENTANG SHOESTRING", harga: 12000 },
-      { kategori: "ZUNAKIDS MEAL", menu: "ZUNAKIDS BOX", harga: 25000 }
-    ];
+  {
+    "kategori": "A LA CARTE",
+    "menu": "AIR MINERAL",
+    "harga": 5000
+  },
+  {
+    "kategori": "A LA CARTE",
+    "menu": "ES BLACKCURRANT",
+    "harga": 11000
+  },
+  {
+    "kategori": "A LA CARTE",
+    "menu": "ES GREENTEA",
+    "harga": 11000
+  },
+  {
+    "kategori": "A LA CARTE",
+    "menu": "ES JERUK PERAS",
+    "harga": 5000
+  },
+  {
+    "kategori": "A LA CARTE",
+    "menu": "ES LEMO SPESIAL",
+    "harga": 5000
+  },
+  {
+    "kategori": "A LA CARTE",
+    "menu": "ES LEMONTEA",
+    "harga": 11000
+  },
+  {
+    "kategori": "A LA CARTE",
+    "menu": "SUSU UHT COKELAT",
+    "harga": 7000
+  },
+  {
+    "kategori": "A LA CARTE",
+    "menu": "ES TEH",
+    "harga": 5000
+  },
+  {
+    "kategori": "A LA CARTE",
+    "menu": "ES THAITEA",
+    "harga": 11000
+  },
+  {
+    "kategori": "A LA CARTE",
+    "menu": "AYAM CRISPY LAVA FIRE",
+    "harga": 21000
+  },
+  {
+    "kategori": "A LA CARTE",
+    "menu": "AYAM CRISPY LAVA SMOKY",
+    "harga": 18000
+  },
+  {
+    "kategori": "A LA CARTE",
+    "menu": "AYAM CRISPY LAVA FIRE CHEESE",
+    "harga": 25000
+  },
+  {
+    "kategori": "A LA CARTE",
+    "menu": "AYAM CRISPY LAVA SMOKY CHEESE",
+    "harga": 22000
+  },
+  {
+    "kategori": "A LA CARTE",
+    "menu": "AYAM CRISPY",
+    "harga": 14000
+  },
+  {
+    "kategori": "A LA CARTE",
+    "menu": "AYAM SEMESTA",
+    "harga": 79000
+  },
+  {
+    "kategori": "A LA CARTE",
+    "menu": "AYAM SEPARUH HATI",
+    "harga": 49000
+  },
+  {
+    "kategori": "A LA CARTE",
+    "menu": "AYAM GEPREK BAKAR",
+    "harga": 17000
+  },
+  {
+    "kategori": "A LA CARTE",
+    "menu": "AYAM GEPREK BAKAR KECAP",
+    "harga": 21000
+  },
+  {
+    "kategori": "A LA CARTE",
+    "menu": "AYAM GEPREK KEJU",
+    "harga": 18000
+  },
+  {
+    "kategori": "A LA CARTE",
+    "menu": "AYAM GEPREK LAZUNA",
+    "harga": 15000
+  },
+  {
+    "kategori": "A LA CARTE",
+    "menu": "AYAM GEPREK MOZA",
+    "harga": 23000
+  },
+  {
+    "kategori": "A LA CARTE",
+    "menu": "AYAM GEPREK SAMBAL LAZUNA",
+    "harga": 21000
+  },
+  {
+    "kategori": "A LA CARTE",
+    "menu": "AYAM GEPREK SAMBAL SPESIAL",
+    "harga": 18000
+  },
+  {
+    "kategori": "A LA CARTE",
+    "menu": "MIE GORENG",
+    "harga": 8000
+  },
+  {
+    "kategori": "A LA CARTE",
+    "menu": "MIE KOREAN SPICY",
+    "harga": 8000
+  },
+  {
+    "kategori": "A LA CARTE",
+    "menu": "NASI",
+    "harga": 6000
+  },
+  {
+    "kategori": "MIE SERIES",
+    "menu": "PAKET MIE ORIGINAL",
+    "harga": 13000
+  },
+  {
+    "kategori": "MIE SERIES",
+    "menu": "PAKET KOREAN ORIGINAL",
+    "harga": 13000
+  },
+  {
+    "kategori": "MERCHANDISE",
+    "menu": "LUNCH BOX",
+    "harga": 120000
+  },
+  {
+    "kategori": "MERCHANDISE",
+    "menu": "TOTEBAG",
+    "harga": 80000
+  },
+  {
+    "kategori": "MERCHANDISE",
+    "menu": "TUMBLER",
+    "harga": 125000
+  },
+  {
+    "kategori": "GEPREK SERIES",
+    "menu": "PAKET GEPREK BAKAR KECAP",
+    "harga": 25000
+  },
+  {
+    "kategori": "GEPREK SERIES",
+    "menu": "PAKET GEPREK BAKAR",
+    "harga": 21000
+  },
+  {
+    "kategori": "GEPREK SERIES",
+    "menu": "PAKET GEPREK KEJU",
+    "harga": 21000
+  },
+  {
+    "kategori": "GEPREK SERIES",
+    "menu": "PAKET GEPREK LAZUNA",
+    "harga": 19000
+  },
+  {
+    "kategori": "GEPREK SERIES",
+    "menu": "PAKET GEPREK MOZA",
+    "harga": 27000
+  },
+  {
+    "kategori": "GEPREK SERIES",
+    "menu": "PAKET GEPREK SAMBAL LAZUNA",
+    "harga": 25000
+  },
+  {
+    "kategori": "GEPREK SERIES",
+    "menu": "PAKET GEPREK SAMBAL SPESIAL",
+    "harga": 23000
+  },
+  {
+    "kategori": "LAVA SERIES",
+    "menu": "PAKET LAVA FIRE",
+    "harga": 25000
+  },
+  {
+    "kategori": "LAVA SERIES",
+    "menu": "PAKET LAVA FIRE CHEESE",
+    "harga": 29000
+  },
+  {
+    "kategori": "LAVA SERIES",
+    "menu": "PAKET LAVA SMOKY",
+    "harga": 23000
+  },
+  {
+    "kategori": "LAVA SERIES",
+    "menu": "PAKET LAVA SMOKY CHEESE",
+    "harga": 27000
+  },
+  {
+    "kategori": "MIE SERIES",
+    "menu": "PAKET KOREAN CRISPY LAZUNA",
+    "harga": 20000
+  },
+  {
+    "kategori": "MIE SERIES",
+    "menu": "PAKET MIE CRISPY LAZUNA",
+    "harga": 20000
+  },
+  {
+    "kategori": "MIE SERIES",
+    "menu": "PAKET KOREAN GEPREK LAZUNA",
+    "harga": 22000
+  },
+  {
+    "kategori": "MIE SERIES",
+    "menu": "PAKET KOREAN GEPREK BAKAR KECAP",
+    "harga": 28000
+  },
+  {
+    "kategori": "MIE SERIES",
+    "menu": "PAKET MIE GEPREK BAKAR KECAP",
+    "harga": 28000
+  },
+  {
+    "kategori": "MIE SERIES",
+    "menu": "PAKET KOREAN GEPREK BAKAR",
+    "harga": 24000
+  },
+  {
+    "kategori": "MIE SERIES",
+    "menu": "PAKET MIE GEPREK BAKAR",
+    "harga": 24000
+  },
+  {
+    "kategori": "MIE SERIES",
+    "menu": "PAKET KOREAN GEPREK KEJU",
+    "harga": 24000
+  },
+  {
+    "kategori": "MIE SERIES",
+    "menu": "PAKET MIE GEPREK KEJU",
+    "harga": 24000
+  },
+  {
+    "kategori": "MIE SERIES",
+    "menu": "PAKET MIE GEPREK LAZUNA",
+    "harga": 22000
+  },
+  {
+    "kategori": "MIE SERIES",
+    "menu": "PAKET KOREAN GEPREK MOZA",
+    "harga": 30000
+  },
+  {
+    "kategori": "MIE SERIES",
+    "menu": "PAKET MIE GEPREK MOZA",
+    "harga": 30000
+  },
+  {
+    "kategori": "MIE SERIES",
+    "menu": "PAKET KOREAN GEPREK SAMBAL LAZUNA",
+    "harga": 28000
+  },
+  {
+    "kategori": "MIE SERIES",
+    "menu": "PAKET MIE GEPREK SAMBAL LAZUNA",
+    "harga": 28000
+  },
+  {
+    "kategori": "MIE SERIES",
+    "menu": "PAKET KOREAN GEPREK SAMBAL SPESIAL",
+    "harga": 26000
+  },
+  {
+    "kategori": "MIE SERIES",
+    "menu": "PAKET MIE GEPREK SAMBAL SPESIAL",
+    "harga": 26000
+  },
+  {
+    "kategori": "PAKET HEMAT",
+    "menu": "PAKET HEMAT SUPER CHICK 2",
+    "harga": 27000
+  },
+  {
+    "kategori": "PAKET HEMAT",
+    "menu": "PAKET HEMAT LAVA FIRE",
+    "harga": 24000
+  },
+  {
+    "kategori": "PAKET HEMAT",
+    "menu": "PAKET HEMAT LAVA FIRE CHEESE",
+    "harga": 28000
+  },
+  {
+    "kategori": "PAKET HEMAT",
+    "menu": "PAKET HEMAT LAVA SMOKY",
+    "harga": 22000
+  },
+  {
+    "kategori": "PAKET HEMAT",
+    "menu": "PAKET HEMAT LAVA SMOKY CHEESE",
+    "harga": 26000
+  },
+  {
+    "kategori": "PAKET HEMAT",
+    "menu": "PAKET SUPER HEMAT",
+    "harga": 16000
+  },
+  {
+    "kategori": "PAKET HEMAT",
+    "menu": "PAKET HEMAT GEPREK BAKAR",
+    "harga": 20000
+  },
+  {
+    "kategori": "PAKET HEMAT",
+    "menu": "PAKET HEMAT GEPREK BAKAR KECAP",
+    "harga": 24000
+  },
+  {
+    "kategori": "PAKET HEMAT",
+    "menu": "PAKET HEMAT GEPREK KEJU",
+    "harga": 20000
+  },
+  {
+    "kategori": "PAKET HEMAT",
+    "menu": "PAKET HEMAT GEPREK LAZUNA",
+    "harga": 18000
+  },
+  {
+    "kategori": "PAKET HEMAT",
+    "menu": "PAKET HEMAT GEPREK MOZA",
+    "harga": 26000
+  },
+  {
+    "kategori": "PAKET HEMAT",
+    "menu": "PAKET HEMAT GEPREK SAMBAL LAZUNA",
+    "harga": 24000
+  },
+  {
+    "kategori": "PAKET HEMAT",
+    "menu": "PAKET HEMAT GEPREK SAMBAL SPESIAL",
+    "harga": 22000
+  },
+  {
+    "kategori": "SUPER CHICK SERIES",
+    "menu": "PAKET SUPER CHICK 2",
+    "harga": 28000
+  },
+  {
+    "kategori": "SUPER CHICK SERIES",
+    "menu": "PAKET SUPER CHICK 1",
+    "harga": 17000
+  },
+  {
+    "kategori": "SUPER CHICK SERIES",
+    "menu": "PAKET FAMILY",
+    "harga": 113000
+  },
+  {
+    "kategori": "ZUNAKIDS MEAL",
+    "menu": "PAKET ZUNAKIDS COKELAT",
+    "harga": 19000
+  },
+  {
+    "kategori": "SAUS SAMBAL",
+    "menu": "SAMBAL LAZUNA",
+    "harga": 7000
+  },
+  {
+    "kategori": "SAUS SAMBAL",
+    "menu": "SAMBAL SPESIAL",
+    "harga": 7000
+  },
+  {
+    "kategori": "SAUS SAMBAL",
+    "menu": "SAUS CHILI SACHET",
+    "harga": 1000
+  },
+  {
+    "kategori": "SAUS SAMBAL",
+    "menu": "SAUS KEJU",
+    "harga": 7000
+  },
+  {
+    "kategori": "SAUS SAMBAL",
+    "menu": "SAUS LAVA",
+    "harga": 7000
+  },
+  {
+    "kategori": "SAUS SAMBAL",
+    "menu": "SAUS TOMAT SACHET",
+    "harga": 1000
+  },
+  {
+    "kategori": "SNACKS",
+    "menu": "CHICKEN BITES",
+    "harga": 15000
+  },
+  {
+    "kategori": "SNACKS",
+    "menu": "CHICKEN WINGS",
+    "harga": 52000
+  },
+  {
+    "kategori": "SNACKS",
+    "menu": "CRISPY FRIES",
+    "harga": 15000
+  },
+  {
+    "kategori": "SNACKS",
+    "menu": "ZUPER FRIES",
+    "harga": 13000
+  },
+  {
+    "kategori": "SNACKS",
+    "menu": "KERUPUK",
+    "harga": 2000
+  },
+  {
+    "kategori": "SNACKS",
+    "menu": "NAICE CREAM CHOCOVAN",
+    "harga": 8000
+  },
+  {
+    "kategori": "SNACKS",
+    "menu": "NAICE CREAM COKELAT",
+    "harga": 8000
+  },
+  {
+    "kategori": "SNACKS",
+    "menu": "NAICE CREAM VANILLA",
+    "harga": 8000
+  },
+  {
+    "kategori": "TOPPING",
+    "menu": "LEVEL 0 (PACKAGE)",
+    "harga": 0
+  },
+  {
+    "kategori": "TOPPING",
+    "menu": "LEVEL 1 (PACKAGE)",
+    "harga": 0
+  },
+  {
+    "kategori": "TOPPING",
+    "menu": "LEVEL 10 (PACKAGE)",
+    "harga": 0
+  },
+  {
+    "kategori": "TOPPING",
+    "menu": "LEVEL 11 (PACKAGE)",
+    "harga": 2000
+  },
+  {
+    "kategori": "TOPPING",
+    "menu": "LEVEL 12 (PACKAGE)",
+    "harga": 2000
+  },
+  {
+    "kategori": "TOPPING",
+    "menu": "LEVEL 13 (PACKAGE)",
+    "harga": 2000
+  },
+  {
+    "kategori": "TOPPING",
+    "menu": "LEVEL 14 (PACKAGE)",
+    "harga": 2000
+  },
+  {
+    "kategori": "TOPPING",
+    "menu": "LEVEL 15 (PACKAGE)",
+    "harga": 2000
+  },
+  {
+    "kategori": "TOPPING",
+    "menu": "LEVEL 2 (PACKAGE)",
+    "harga": 0
+  },
+  {
+    "kategori": "TOPPING",
+    "menu": "LEVEL 3 (PACKAGE)",
+    "harga": 0
+  },
+  {
+    "kategori": "TOPPING",
+    "menu": "LEVEL 4 (PACKAGE)",
+    "harga": 0
+  },
+  {
+    "kategori": "TOPPING",
+    "menu": "LEVEL 5 (PACKAGE)",
+    "harga": 0
+  },
+  {
+    "kategori": "TOPPING",
+    "menu": "LEVEL 6 (PACKAGE)",
+    "harga": 0
+  },
+  {
+    "kategori": "TOPPING",
+    "menu": "LEVEL 7 (PACKAGE)",
+    "harga": 0
+  },
+  {
+    "kategori": "TOPPING",
+    "menu": "LEVEL 8 (PACKAGE)",
+    "harga": 0
+  },
+  {
+    "kategori": "TOPPING",
+    "menu": "LEVEL 9 (PACKAGE)",
+    "harga": 0
+  },
+  {
+    "kategori": "TOPPING",
+    "menu": "MOZA",
+    "harga": 10000
+  },
+  {
+    "kategori": "TOPPING",
+    "menu": "KEJU",
+    "harga": 5000
+  },
+  {
+    "kategori": "SNACKS",
+    "menu": "JAMUR ENOKI CRISPY",
+    "harga": 8000
+  },
+  {
+    "kategori": "SNACKS",
+    "menu": "KULIT CRISPY",
+    "harga": 12000
+  },
+  {
+    "kategori": "A LA CARTE",
+    "menu": "SUSU UHT FULL CREAM",
+    "harga": 7000
+  },
+  {
+    "kategori": "A LA CARTE",
+    "menu": "SUSU UHT STRAWBERRY",
+    "harga": 7000
+  },
+  {
+    "kategori": "ZUNAKIDS MEAL",
+    "menu": "PAKET ZUNAKIDS FULL CREAM",
+    "harga": 19000
+  },
+  {
+    "kategori": "ZUNAKIDS MEAL",
+    "menu": "PAKET ZUNAKIDS STRAWBERRY",
+    "harga": 19000
+  },
+  {
+    "kategori": "MIE SERIES",
+    "menu": "MIE CUP MINI AYAM BAWANG",
+    "harga": 6000
+  },
+  {
+    "kategori": "MIE SERIES",
+    "menu": "MIE CUP MINI BASO",
+    "harga": 6000
+  },
+  {
+    "kategori": "MIE SERIES",
+    "menu": "MIE CUP MINI SOTO AYAM",
+    "harga": 6000
+  },
+  {
+    "kategori": "PAKET HEMAT MIE",
+    "menu": "PAKET HEMAT KOREAN CRISPY LAZUNA",
+    "harga": 19000
+  },
+  {
+    "kategori": "PAKET HEMAT MIE",
+    "menu": "PAKET HEMAT MIE CRISPY LAZUNA",
+    "harga": 19000
+  },
+  {
+    "kategori": "PAKET HEMAT MIE",
+    "menu": "PAKET HEMAT KOREAN GEPREK LAZUNA",
+    "harga": 21000
+  },
+  {
+    "kategori": "PAKET HEMAT MIE",
+    "menu": "PAKET HEMAT KOREAN GEPREK BAKAR KECAP",
+    "harga": 27000
+  },
+  {
+    "kategori": "PAKET HEMAT MIE",
+    "menu": "PAKET HEMAT MIE GEPREK BAKAR KECAP",
+    "harga": 27000
+  },
+  {
+    "kategori": "PAKET HEMAT MIE",
+    "menu": "PAKET HEMAT KOREAN GEPREK BAKAR",
+    "harga": 23000
+  },
+  {
+    "kategori": "PAKET HEMAT MIE",
+    "menu": "PAKET HEMAT MIE GEPREK BAKAR",
+    "harga": 23000
+  },
+  {
+    "kategori": "PAKET HEMAT MIE",
+    "menu": "PAKET HEMAT KOREAN GEPREK KEJU",
+    "harga": 23000
+  },
+  {
+    "kategori": "PAKET HEMAT MIE",
+    "menu": "PAKET HEMAT MIE GEPREK KEJU",
+    "harga": 23000
+  },
+  {
+    "kategori": "PAKET HEMAT MIE",
+    "menu": "PAKET HEMAT MIE GEPREK LAZUNA",
+    "harga": 21000
+  },
+  {
+    "kategori": "PAKET HEMAT MIE",
+    "menu": "PAKET HEMAT KOREAN GEPREK MOZA",
+    "harga": 29000
+  },
+  {
+    "kategori": "PAKET HEMAT MIE",
+    "menu": "PAKET HEMAT MIE GEPREK MOZA",
+    "harga": 29000
+  },
+  {
+    "kategori": "PAKET HEMAT MIE",
+    "menu": "PAKET HEMAT KOREAN GEPREK SAMBAL LAZUNA",
+    "harga": 27000
+  },
+  {
+    "kategori": "PAKET HEMAT MIE",
+    "menu": "PAKET HEMAT MIE GEPREK SAMBAL LAZUNA",
+    "harga": 27000
+  },
+  {
+    "kategori": "PAKET HEMAT MIE",
+    "menu": "PAKET HEMAT KOREAN GEPREK SAMBAL SPESIAL",
+    "harga": 25000
+  },
+  {
+    "kategori": "PAKET HEMAT MIE",
+    "menu": "PAKET HEMAT MIE GEPREK SAMBAL SPESIAL",
+    "harga": 25000
+  },
+  {
+    "kategori": "SNACKS",
+    "menu": "BAKSO GORENG",
+    "harga": 15000
+  },
+  {
+    "kategori": "SNACKS",
+    "menu": "PANGSIT GORENG",
+    "harga": 15000
+  },
+  {
+    "kategori": "SNACKS",
+    "menu": "TAHU BAKSO GORENG",
+    "harga": 15000
+  },
+  {
+    "kategori": "SAUS SAMBAL",
+    "menu": "SAMBAL KAKU",
+    "harga": 7000
+  }
+];
 
-    const STORAGE_KEY_RECORDS = 'lazuna_dms_bigorder_clean_v1';
-    const STORAGE_KEY_MENU = 'lazuna_dms_menu_csv_v1';
+    const STORAGE_KEY_RECORDS = 'lazuna_dms_bigorder_prod_v1';
+    const STORAGE_KEY_MENU = 'lazuna_dms_menu_prod_v1';
 
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwu5PmqBjH_a2pj_U5dSH2FcXY17maNQerNEgumjwuQsmVrX30NVBm1Pc-Nq_KuNeZlAQ/exec";
 
@@ -609,33 +1261,7 @@
       if (savedRec) {
         try { records = JSON.parse(savedRec); } catch (e) { records = []; }
       } else {
-        const today = getTodayISO();
-        records = [
-          {
-            id: 1001, sales: 'sales1', nama: 'PT Bosowa Mandiri (Order 1)', hp: '081244556677', sumber: 'Database',
-            status: 'PAYMENT', leadsDate: today, prospekDate: today, hotDate: today, paymentDate: today,
-            prospekKat: 'PAKET HEMAT', prospekMenu: 'PAKET HEMAT 1 (NASI + AYAM + ES TEH)',
-            planDate: today, payKat: 'PAKET HEMAT', payMenu: 'PAKET HEMAT 1 (NASI + AYAM + ES TEH)',
-            harga: 18000, diskon: 1000, netPerPorsi: 17000, qty: 50, totalNet: 850000,
-            store: 'PERDOS', fixDate: today, ongkir: 'YA'
-          },
-          {
-            id: 1002, sales: 'sales1', nama: 'PT Bosowa Mandiri (Order 2)', hp: '081244556677', sumber: 'Database',
-            status: 'PAYMENT', leadsDate: today, prospekDate: today, hotDate: today, paymentDate: today,
-            prospekKat: 'A LA CARTE', prospekMenu: 'ES TEH',
-            planDate: today, payKat: 'A LA CARTE', payMenu: 'ES TEH',
-            harga: 5000, diskon: 0, netPerPorsi: 5000, qty: 50, totalNet: 250000,
-            store: 'PERDOS', fixDate: today, ongkir: 'TIDAK'
-          },
-          {
-            id: 1003, sales: 'sales1', nama: 'Ibu Rina', hp: '085211229900', sumber: 'Referensi',
-            status: 'PAYMENT', leadsDate: today, prospekDate: today, hotDate: today, paymentDate: today,
-            prospekKat: 'GEPREK SERIES', prospekMenu: 'GEPREK ORIGINAL',
-            planDate: today, payKat: 'GEPREK SERIES', payMenu: 'GEPREK ORIGINAL',
-            harga: 20000, diskon: 0, netPerPorsi: 20000, qty: 30, totalNet: 600000,
-            store: 'TALASALAPANG', fixDate: today, ongkir: 'TIDAK'
-          }
-        ];
+        records = [];
         saveRecords();
       }
       updateMenuStatusBadge();
@@ -661,10 +1287,11 @@
 
     function handleLogin(e) {
       e.preventDefault();
-      const u = document.getElementById('loginUser').value.trim().toLowerCase();
+      const u = document.getElementById('loginUser').value.trim();
       const p = document.getElementById('loginPass').value;
-      if (USERS[u] && USERS[u].pass === p) {
-        currentUser = { username: u, ...USERS[u] };
+      const found = USERS_LIST.find(acc => acc.username === u && acc.pass === p);
+      if (found) {
+        currentUser = { username: found.name.toLowerCase().replace(/\s+/g, ''), ...found };
         document.getElementById('loginScreen').classList.add('hidden');
         document.getElementById('appShell').classList.remove('hidden');
         document.getElementById('activeAccountLabel').textContent = `Login: ${currentUser.name}`;
