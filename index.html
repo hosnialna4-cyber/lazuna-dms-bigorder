@@ -199,32 +199,27 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 gap-5">
-            <!-- Chart 1: Sales (Net Sales) per Tanggal -->
-            <div>
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-red-700">1. Total Net Sales per Tanggal (Rp)</span>
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="bg-slate-50/70 rounded-xl border border-slate-100 p-3">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-red-700">1. Net Sales / Tanggal</span>
                 <span id="dailySalesMaxLabel" class="text-[10px] text-slate-400"></span>
               </div>
-              <div id="dailySalesChart" class="w-full overflow-x-auto pb-2"></div>
+              <div id="dailySalesChart" class="w-full overflow-x-auto pb-1"></div>
             </div>
-
-            <!-- Chart 2 & 3: TC & APC side-by-side on desktop -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-2 border-t border-slate-100">
-              <div>
-                <div class="flex items-center justify-between mb-1.5">
-                  <span class="text-xs font-bold text-blue-700">2. TC Unik per Tanggal</span>
-                  <span id="dailyTcMaxLabel" class="text-[10px] text-slate-400"></span>
-                </div>
-                <div id="dailyTcChart" class="w-full overflow-x-auto pb-2"></div>
+            <div class="bg-slate-50/70 rounded-xl border border-slate-100 p-3">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-blue-700">2. TC Unik / Tanggal</span>
+                <span id="dailyTcMaxLabel" class="text-[10px] text-slate-400"></span>
               </div>
-              <div>
-                <div class="flex items-center justify-between mb-1.5">
-                  <span class="text-xs font-bold text-amber-700">3. APC per Tanggal (Rp)</span>
-                  <span id="dailyApcMaxLabel" class="text-[10px] text-slate-400"></span>
-                </div>
-                <div id="dailyApcChart" class="w-full overflow-x-auto pb-2"></div>
+              <div id="dailyTcChart" class="w-full overflow-x-auto pb-1"></div>
+            </div>
+            <div class="bg-slate-50/70 rounded-xl border border-slate-100 p-3">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-amber-700">3. APC / Tanggal</span>
+                <span id="dailyApcMaxLabel" class="text-[10px] text-slate-400"></span>
               </div>
+              <div id="dailyApcChart" class="w-full overflow-x-auto pb-1"></div>
             </div>
           </div>
         </div>
@@ -235,7 +230,7 @@
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
             <h3 class="text-sm font-bold text-slate-800 mb-4">Sumber Customer (Pie Chart)</h3>
             <div class="flex flex-col sm:flex-row items-center gap-6">
-              <div id="sourcePieContainer" class="w-44 h-44 shrink-0 flex items-center justify-center"></div>
+              <div id="sourcePieContainer" class="w-36 h-36 shrink-0 flex items-center justify-center"></div>
               <div id="sourceLegendContainer" class="flex-1 w-full space-y-2 text-xs"></div>
             </div>
           </div>
@@ -1768,17 +1763,17 @@
 
     function buildDailyBarSVG(items, valueKey, color, formatter) {
       if (!items.length) {
-        return '<div class="text-center py-6 text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">Belum ada transaksi Payment pada periode ini.</div>';
+        return '<div class="text-center py-4 text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">Belum ada transaksi Payment pada periode ini.</div>';
       }
       const maxVal = Math.max(1, ...items.map(d => d[valueKey] || 0));
-      const barW = 28;
-      const gap = 14;
-      const padL = 16;
-      const padR = 16;
-      const padT = 22;
-      const padB = 34;
-      const chartH = 120;
-      const totalW = Math.max(320, padL + padR + items.length * (barW + gap) - gap);
+      const barW = 24;
+      const gap = 12;
+      const padL = 14;
+      const padR = 14;
+      const padT = 18;
+      const padB = 26;
+      const chartH = 85;
+      const totalW = Math.max(360, padL + padR + items.length * (barW + gap) - gap);
       const totalH = padT + chartH + padB;
 
       const bars = items.map((d, i) => {
@@ -1790,13 +1785,13 @@
         const labelVal = val > 0 ? (valueKey === 'tc' ? val : (val >= 1000000 ? (val / 1000000).toFixed(1) + 'jt' : Math.round(val / 1000) + 'rb')) : '';
         return `<g>
           <title>${d.date}: ${formatter(val)}</title>
-          <rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="5" fill="${color}" opacity="0.9"></rect>
-          ${labelVal ? `<text x="${x + barW / 2}" y="${y - 5}" text-anchor="middle" class="fill-slate-600 text-[9px] font-bold">${labelVal}</text>` : ''}
-          <text x="${x + barW / 2}" y="${padT + chartH + 15}" text-anchor="middle" class="fill-slate-500 text-[9px] font-medium">${shortDate}</text>
+          <rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="4" fill="${color}" opacity="0.9"></rect>
+          ${labelVal ? `<text x="${x + barW / 2}" y="${y - 4}" text-anchor="middle" class="fill-slate-600 text-[9px] font-bold">${labelVal}</text>` : ''}
+          <text x="${x + barW / 2}" y="${padT + chartH + 14}" text-anchor="middle" class="fill-slate-500 text-[9px] font-medium">${shortDate}</text>
         </g>`;
       }).join('');
 
-      return `<svg viewBox="0 0 ${totalW} ${totalH}" style="width:100%; min-width:${Math.min(totalW, 320)}px; height:auto;" class="block">
+      return `<svg viewBox="0 0 ${totalW} ${totalH}" style="width:100%; max-height:145px; min-width:${Math.min(totalW, 300)}px;" class="block mx-auto">
         <line x1="${padL - 4}" y1="${padT + chartH}" x2="${totalW - padR + 4}" y2="${padT + chartH}" stroke="#cbd5e1" stroke-width="1" />
         ${bars}
       </svg>`;
@@ -1927,22 +1922,29 @@
         </div>`;
       }).join('');
 
-      // === FUNNEL CHART DISTRIBUSI PIPELINE SALES ===
+      // === FUNNEL CHART DISTRIBUSI PIPELINE SALES (KUMULATIF) ===
       // Urutan atas ke bawah: Leads -> Prospek -> Hot Prospek -> Payment
+      // Setiap inputan Leads, Prospek, Hot Prospek, dan Payment otomatis terhitung di masing-masing tahap funnel
+      const leadsCount = baseList.filter(r => (r.leadsDate && inDateRange(r.leadsDate, start, end)) || (r.status === 'LEADS' && inDateRange(getRecordActivityDate(r), start, end))).length;
+      const prospekCount = baseList.filter(r => (r.prospekDate && inDateRange(r.prospekDate, start, end)) || (r.status === 'PROSPEK' && inDateRange(getRecordActivityDate(r), start, end))).length;
+      const hotCount = baseList.filter(r => (r.hotDate && inDateRange(r.hotDate, start, end)) || (r.status === 'HOT PROSPEK' && inDateRange(getRecordActivityDate(r), start, end))).length;
+      const payCount = paymentsPeriod.length;
+
+      const baseDenom = Math.max(1, leadsCount);
       const funnelStages = [
-        { key: 'LEADS', label: '1. LEADS', color: '#64748b', widthPct: 100, count: listPeriod.filter(r => r.status === 'LEADS').length },
-        { key: 'PROSPEK', label: '2. PROSPEK', color: '#3b82f6', widthPct: 82, count: listPeriod.filter(r => r.status === 'PROSPEK').length },
-        { key: 'HOT PROSPEK', label: '3. HOT PROSPEK', color: '#f59e0b', widthPct: 64, count: listPeriod.filter(r => r.status === 'HOT PROSPEK').length },
-        { key: 'PAYMENT', label: '4. PAYMENT', color: '#10b981', widthPct: 48, count: listPeriod.filter(r => r.status === 'PAYMENT').length }
+        { key: 'LEADS', label: '1. LEADS', color: '#64748b', widthPct: 100, count: leadsCount },
+        { key: 'PROSPEK', label: '2. PROSPEK', color: '#3b82f6', widthPct: 84, count: prospekCount },
+        { key: 'HOT PROSPEK', label: '3. HOT PROSPEK', color: '#f59e0b', widthPct: 68, count: hotCount },
+        { key: 'PAYMENT', label: '4. PAYMENT', color: '#10b981', widthPct: 52, count: payCount }
       ];
 
       document.getElementById('pipelineFunnelContainer').innerHTML = funnelStages.map(st => {
-        const pct = listPeriod.length ? Math.round((st.count / listPeriod.length) * 100) : 0;
+        const pct = leadsCount > 0 ? Math.round((st.count / baseDenom) * 100) : 0;
         return `<div class="w-full flex flex-col items-center">
-          <div class="rounded-xl text-white font-bold px-4 py-3 shadow-sm flex items-center justify-between transition-all text-xs"
-               style="width:${st.widthPct}%; min-width:190px; background:${st.color}; clip-path: polygon(0 0, 100% 0, 96% 100%, 4% 100%);">
+          <div class="rounded-lg text-white font-bold px-3.5 py-2 shadow-sm flex items-center justify-between transition-all text-[11px]"
+               style="width:${st.widthPct}%; min-width:185px; background:${st.color}; clip-path: polygon(0 0, 100% 0, 96% 100%, 4% 100%);">
             <span class="tracking-wide">${st.label}</span>
-            <span class="bg-white/20 px-2 py-0.5 rounded-full text-[11px]">${st.count} (${pct}%)</span>
+            <span class="bg-white/20 px-2 py-0.5 rounded-full text-[10px]">${st.count} (${pct}%)</span>
           </div>
         </div>`;
       }).join('');
