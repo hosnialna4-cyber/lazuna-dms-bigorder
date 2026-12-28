@@ -1231,7 +1231,7 @@
     function mapRowFromSheet(row) {
       return {
         id: Number(row.ID) || row.ID || Date.now(),
-        sales: String(row.Sales || '').trim().toLowerCase(),
+        sales: String(row.Sales || '').trim().toLowerCase().replace(/\s+/g, ''),
         nama: String(row.Nama_Customer || '').trim(),
         hp: normalizePhone(row.No_HP || ''),
         sumber: String(row.Sumber || '').trim(),
@@ -1264,7 +1264,10 @@
         const res = await fetch(SCRIPT_URL);
         const result = await res.json();
         if (result.status === 'ok' && Array.isArray(result.data)) {
-          records = result.data.map(mapRowFromSheet).reverse();
+          const cloudRecords = result.data.map(mapRowFromSheet).reverse();
+          const cloudIds = new Set(cloudRecords.map(r => String(r.id)));
+          const localOnly = records.filter(r => r && r.id && !cloudIds.has(String(r.id)));
+          records = [...localOnly, ...cloudRecords];
           saveRecords();
           refreshAllViews();
           if (badge) {
@@ -1407,7 +1410,8 @@
     function getVisibleRecords() {
       if (!currentUser) return [];
       if (currentUser.role === 'admin') return records;
-      return records.filter(r => r.sales === currentUser.username);
+      const uNorm = String(currentUser.username || '').trim().toLowerCase().replace(/\s+/g, '');
+      return records.filter(r => String(r.sales || '').trim().toLowerCase().replace(/\s+/g, '') === uNorm);
     }
 
     // =====================================================
@@ -1607,7 +1611,7 @@
     // =====================================================
     // 8. SUBMIT 4 TAHAP BERURUTAN
     // =====================================================
-    function submitLeads(e) {
+    async function submitLeads(e) {
       e.preventDefault();
       const nama = document.getElementById('leadNama').value.trim();
       const hpRaw = document.getElementById('leadHp').value.trim();
@@ -1633,11 +1637,11 @@
       saveRecords();
       e.target.reset();
       refreshAllViews();
-      syncRecordToSheet(newRec);
+      await syncRecordToSheet(newRec);
       showToast(`Leads "${nama}" disimpan & disinkronkan ke Cloud!`);
     }
 
-    function submitProspek(e) {
+    async function submitProspek(e) {
       e.preventDefault();
       const id = parseInt(document.getElementById('prospekCustSelect').value);
       const kat = document.getElementById('prospekKatInput').value.trim();
@@ -1654,11 +1658,11 @@
       saveRecords();
       e.target.reset();
       refreshAllViews();
-      syncRecordToSheet(rec);
+      await syncRecordToSheet(rec);
       showToast(`Status "${rec.nama}" naik ke PROSPEK & disinkronkan!`);
     }
 
-    function submitHotProspek(e) {
+    async function submitHotProspek(e) {
       e.preventDefault();
       const id = parseInt(document.getElementById('hotCustSelect').value);
       const planDate = document.getElementById('hotPlanDate').value;
@@ -1673,11 +1677,11 @@
       saveRecords();
       e.target.reset();
       refreshAllViews();
-      syncRecordToSheet(rec);
+      await syncRecordToSheet(rec);
       showToast(`Status "${rec.nama}" naik ke HOT PROSPEK & disinkronkan!`);
     }
 
-    function submitPayment(e) {
+    async function submitPayment(e) {
       e.preventDefault();
       const id = parseInt(document.getElementById('payCustSelect').value);
       const rec = records.find(r => r.id === id);
@@ -1720,7 +1724,7 @@
       document.getElementById('payNetPerPorsi').value = 0;
       document.getElementById('payTotalNetDisplay').value = 'Rp 0';
       refreshAllViews();
-      syncRecordToSheet(rec);
+      await syncRecordToSheet(rec);
       showToast(`Payment "${rec.nama}" dicatat & disinkronkan (${formatRupiah(totalNet)})!`);
     }
 
