@@ -1239,7 +1239,25 @@
 
     function normalizeDateStr(val) {
       if (!val) return '';
-      const s = String(val);
+      const s = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const dmy = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (dmy) {
+        return `${dmy[3]}-${String(dmy[2]).padStart(2, '0')}-${String(dmy[1]).padStart(2, '0')}`;
+      }
+      const dt = new Date(s);
+      if (!isNaN(dt.getTime())) {
+        const parts = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Makassar',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).formatToParts(dt);
+        const y = parts.find(p => p.type === 'year').value;
+        const m = parts.find(p => p.type === 'month').value;
+        const d = parts.find(p => p.type === 'day').value;
+        return `${y}-${m}-${d}`;
+      }
       return s.includes('T') ? s.slice(0, 10) : s;
     }
 
@@ -1276,7 +1294,7 @@
       const badge = document.getElementById('cloudStatusBadge');
       if (btn) btn.textContent = 'Memuat...';
       try {
-        const res = await fetch(SCRIPT_URL);
+        const res = await fetch(`${SCRIPT_URL}?t=${Date.now()}`, { cache: 'no-store' });
         const result = await res.json();
         if (result.status === 'ok' && Array.isArray(result.data)) {
           const cloudRecords = result.data.map(mapRowFromSheet).reverse();
