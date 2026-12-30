@@ -450,9 +450,23 @@
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-sm font-bold text-slate-800">Database Customer & Progres 4 Tahap</h2>
-            <div class="flex flex-wrap gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <input id="dbSearch" type="text" oninput="renderDatabaseTable()" placeholder="Cari nama / no. HP..."
                 class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-red-500" />
+              <div class="flex items-center gap-1.5 text-[11px] text-slate-600">
+                <label class="font-semibold">Dari:</label>
+                <input id="dbDateStart" type="date" onchange="renderDatabaseTable()"
+                  class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white outline-none focus:ring-2 focus:ring-red-500" />
+              </div>
+              <div class="flex items-center gap-1.5 text-[11px] text-slate-600">
+                <label class="font-semibold">Sampai:</label>
+                <input id="dbDateEnd" type="date" onchange="renderDatabaseTable()"
+                  class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white outline-none focus:ring-2 focus:ring-red-500" />
+              </div>
+              <button type="button" onclick="resetDbDateFilter()"
+                class="rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-2.5 py-1.5 text-xs transition">
+                Semua Tanggal
+              </button>
               <select id="dbFilterSales" onchange="renderDatabaseTable()" class="hidden rounded-lg border border-amber-300 bg-amber-50/40 px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-red-500">
                 <option value="ALL">Semua Sales</option>
                 <option value="sales1">Sales 1</option>
@@ -474,6 +488,7 @@
             <table class="w-full text-left border-collapse text-xs">
               <thead>
                 <tr class="bg-slate-100 text-slate-600 border-b border-slate-200">
+                  <th class="p-2.5">Waktu Penginputan</th>
                   <th class="p-2.5">Customer & No. HP</th>
                   <th class="p-2.5">Sumber</th>
                   <th class="p-2.5">Sales</th>
@@ -1957,10 +1972,20 @@
     // =====================================================
     // 10. DATABASE TABLE, TIMELINE MODAL & EXPORT CSV
     // =====================================================
+    function resetDbDateFilter() {
+      const s = document.getElementById('dbDateStart');
+      const e = document.getElementById('dbDateEnd');
+      if (s) s.value = '';
+      if (e) e.value = '';
+      renderDatabaseTable();
+    }
+
     function renderDatabaseTable() {
       const tbody = document.getElementById('dbTableBody');
       const q = (document.getElementById('dbSearch').value || '').toLowerCase();
       const f = document.getElementById('dbFilterStatus').value;
+      const dStart = document.getElementById('dbDateStart')?.value || '';
+      const dEnd = document.getElementById('dbDateEnd')?.value || '';
       const salesFilter = (currentUser && currentUser.role === 'admin')
         ? document.getElementById('dbFilterSales').value
         : 'ALL';
@@ -1969,11 +1994,13 @@
         const matchQ = r.nama.toLowerCase().includes(q) || r.hp.includes(q);
         const matchStatus = (f === 'ALL' || r.status === f);
         const matchSales = (salesFilter === 'ALL' || r.sales === salesFilter);
-        return matchQ && matchStatus && matchSales;
+        const inputDate = getRecordActivityDate(r);
+        const matchDate = (!dStart && !dEnd) || inDateRange(inputDate, dStart, dEnd);
+        return matchQ && matchStatus && matchSales && matchDate;
       });
 
       if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-slate-400">Belum ada data customer.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center py-8 text-slate-400">Belum ada data customer.</td></tr>';
         return;
       }
 
@@ -1984,8 +2011,18 @@
         return 'bg-slate-100 text-slate-700 border-slate-200';
       };
 
-      tbody.innerHTML = list.map(r => `
+      tbody.innerHTML = list.map(r => {
+        const inputDate = getRecordActivityDate(r) || '-';
+        const stageLabel = r.status === 'PAYMENT' ? 'Payment'
+          : r.status === 'HOT PROSPEK' ? 'Hot Prospek'
+          : r.status === 'PROSPEK' ? 'Prospek'
+          : 'Leads';
+        return `
         <tr class="hover:bg-slate-50">
+          <td class="p-2.5 whitespace-nowrap">
+            <div class="font-semibold text-slate-800">${inputDate}</div>
+            <div class="text-[10px] text-slate-400">Input ${stageLabel}</div>
+          </td>
           <td class="p-2.5"><div class="font-bold text-slate-800">${r.nama}</div><div class="text-[11px] text-slate-500">${r.hp}</div></td>
           <td class="p-2.5">${r.sumber}</td>
           <td class="p-2.5 font-medium">${r.sales}</td>
@@ -1996,7 +2033,8 @@
             <button onclick="openTimelineModal(${r.id})" class="text-blue-600 hover:underline font-semibold mr-2">Detail</button>
             <button onclick="deleteCustomer(${r.id})" class="text-red-500 hover:text-red-700 font-bold">✕</button>
           </td>
-        </tr>`).join('');
+        </tr>`;
+      }).join('');
     }
 
     function openTimelineModal(id) {
