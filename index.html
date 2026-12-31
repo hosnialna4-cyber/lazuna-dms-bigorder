@@ -224,25 +224,40 @@
           </div>
         </div>
 
-        <!-- PIE CHART SUMBER CUSTOMER & FUNNEL PIPELINE SALES -->
+        <!-- 2 PIE CHART SUMBER CUSTOMER (LEADS & PAYMENT) + FUNNEL PIPELINE SALES -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <!-- Pie Chart Sumber Customer -->
+          <!-- Pie Chart 1: Sumber Customer berdasarkan Input Leads -->
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-            <h3 class="text-sm font-bold text-slate-800 mb-4">Sumber Customer (Pie Chart)</h3>
+            <div class="mb-4">
+              <h3 class="text-sm font-bold text-slate-800">Sumber Customer — Input Leads</h3>
+              <p class="text-[11px] text-slate-500">Distribusi sumber customer berdasarkan tanggal input Leads</p>
+            </div>
             <div class="flex flex-col sm:flex-row items-center gap-6">
-              <div id="sourcePieContainer" class="w-36 h-36 shrink-0 flex items-center justify-center"></div>
-              <div id="sourceLegendContainer" class="flex-1 w-full space-y-2 text-xs"></div>
+              <div id="sourceLeadsPieContainer" class="w-36 h-36 shrink-0 flex items-center justify-center"></div>
+              <div id="sourceLeadsLegendContainer" class="flex-1 w-full space-y-2 text-xs"></div>
             </div>
           </div>
 
-          <!-- Funnel Chart Distribusi Pipeline Sales -->
+          <!-- Pie Chart 2: Sumber Customer berdasarkan Input Payment -->
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
             <div class="mb-4">
-              <h3 class="text-sm font-bold text-slate-800">Distribusi Pipeline Sales (Funnel)</h3>
-              <p class="text-[11px] text-slate-500">Urutan atas ke bawah: Leads → Prospek → Hot Prospek → Payment</p>
+              <h3 class="text-sm font-bold text-slate-800">Sumber Customer — Input Payment</h3>
+              <p class="text-[11px] text-slate-500">Distribusi sumber customer berdasarkan tanggal input Payment</p>
             </div>
-            <div id="pipelineFunnelContainer" class="space-y-2.5 flex flex-col items-center"></div>
+            <div class="flex flex-col sm:flex-row items-center gap-6">
+              <div id="sourcePaymentPieContainer" class="w-36 h-36 shrink-0 flex items-center justify-center"></div>
+              <div id="sourcePaymentLegendContainer" class="flex-1 w-full space-y-2 text-xs"></div>
+            </div>
           </div>
+        </div>
+
+        <!-- Funnel Chart Distribusi Pipeline Sales -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="mb-4">
+            <h3 class="text-sm font-bold text-slate-800">Distribusi Pipeline Sales (Funnel)</h3>
+            <p class="text-[11px] text-slate-500">Urutan atas ke bawah: Leads → Prospek → Hot Prospek → Payment</p>
+          </div>
+          <div id="pipelineFunnelContainer" class="space-y-2.5 flex flex-col items-center"></div>
         </div>
       </section>
 
@@ -1908,7 +1923,7 @@
       document.getElementById('dailyTcMaxLabel').textContent = dailySeries.length ? `Tertinggi: ${maxTc} TC` : '';
       document.getElementById('dailyApcMaxLabel').textContent = dailySeries.length ? `Tertinggi: ${formatRupiah(maxApc)}` : '';
 
-      // === PIE CHART SUMBER CUSTOMER ===
+      // === 2 PIE CHART SUMBER CUSTOMER (LEADS & PAYMENT) ===
       const sourceDefs = [
         { label: 'Database', color: '#dc2626' },
         { label: 'Referensi', color: '#f59e0b' },
@@ -1918,46 +1933,58 @@
         { label: 'Canvassing Offline', color: '#ec4899' },
         { label: 'Canvassing Online', color: '#14b8a6' }
       ];
-      const sourceCounts = sourceDefs.map(s => ({ ...s, count: listPeriod.filter(r => r.sumber === s.label).length }));
-      const totalSrc = listPeriod.length;
 
-      let pieSvg = '';
-      if (totalSrc === 0) {
-        pieSvg = `<svg viewBox="0 0 140 140" class="w-full h-full">
-          <circle cx="70" cy="70" r="56" fill="#f1f5f9" />
-          <text x="70" y="74" text-anchor="middle" class="fill-slate-400 text-[10px] font-semibold">Belum ada data</text>
-        </svg>`;
-      } else {
-        const cx = 70, cy = 70, rad = 58;
-        let cumAngle = -Math.PI / 2;
-        const slices = sourceCounts.filter(s => s.count > 0).map(s => {
-          const angle = (s.count / totalSrc) * Math.PI * 2;
-          if (angle >= Math.PI * 2 - 0.0001) {
-            return `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="${s.color}"><title>${s.label}: ${s.count} (100%)</title></circle>`;
-          }
-          const x1 = cx + rad * Math.cos(cumAngle);
-          const y1 = cy + rad * Math.sin(cumAngle);
-          cumAngle += angle;
-          const x2 = cx + rad * Math.cos(cumAngle);
-          const y2 = cy + rad * Math.sin(cumAngle);
-          const largeArc = angle > Math.PI ? 1 : 0;
-          const pct = Math.round((s.count / totalSrc) * 100);
-          return `<path d="M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${rad} ${rad} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z" fill="${s.color}" stroke="#ffffff" stroke-width="1.5"><title>${s.label}: ${s.count} (${pct}%)</title></path>`;
+      function renderSourcePie(recordsArr, pieElId, legendElId) {
+        const sourceCounts = sourceDefs.map(s => ({ ...s, count: recordsArr.filter(r => r.sumber === s.label).length }));
+        const totalSrc = recordsArr.length;
+        let pieSvg = '';
+        if (totalSrc === 0) {
+          pieSvg = `<svg viewBox="0 0 140 140" class="w-full h-full">
+            <circle cx="70" cy="70" r="56" fill="#f1f5f9" />
+            <text x="70" y="74" text-anchor="middle" class="fill-slate-400 text-[10px] font-semibold">Belum ada data</text>
+          </svg>`;
+        } else {
+          const cx = 70, cy = 70, rad = 58;
+          let cumAngle = -Math.PI / 2;
+          const slices = sourceCounts.filter(s => s.count > 0).map(s => {
+            const angle = (s.count / totalSrc) * Math.PI * 2;
+            if (angle >= Math.PI * 2 - 0.0001) {
+              return `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="${s.color}"><title>${s.label}: ${s.count} (100%)</title></circle>`;
+            }
+            const x1 = cx + rad * Math.cos(cumAngle);
+            const y1 = cy + rad * Math.sin(cumAngle);
+            cumAngle += angle;
+            const x2 = cx + rad * Math.cos(cumAngle);
+            const y2 = cy + rad * Math.sin(cumAngle);
+            const largeArc = angle > Math.PI ? 1 : 0;
+            const pct = Math.round((s.count / totalSrc) * 100);
+            return `<path d="M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${rad} ${rad} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z" fill="${s.color}" stroke="#ffffff" stroke-width="1.5"><title>${s.label}: ${s.count} (${pct}%)</title></path>`;
+          }).join('');
+          pieSvg = `<svg viewBox="0 0 140 140" class="w-full h-full">${slices}</svg>`;
+        }
+        document.getElementById(pieElId).innerHTML = pieSvg;
+
+        document.getElementById(legendElId).innerHTML = sourceCounts.map(s => {
+          const pct = totalSrc > 0 ? Math.round((s.count / totalSrc) * 100) : 0;
+          return `<div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-sm shrink-0" style="background:${s.color}"></span>
+              <span class="text-slate-700 font-medium">${s.label}</span>
+            </div>
+            <span class="font-bold text-slate-800">${s.count} (${pct}%)</span>
+          </div>`;
         }).join('');
-        pieSvg = `<svg viewBox="0 0 140 140" class="w-full h-full">${slices}</svg>`;
       }
-      document.getElementById('sourcePieContainer').innerHTML = pieSvg;
 
-      document.getElementById('sourceLegendContainer').innerHTML = sourceCounts.map(s => {
-        const pct = totalSrc > 0 ? Math.round((s.count / totalSrc) * 100) : 0;
-        return `<div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <span class="w-3 h-3 rounded-sm shrink-0" style="background:${s.color}"></span>
-            <span class="text-slate-700 font-medium">${s.label}</span>
-          </div>
-          <span class="font-bold text-slate-800">${s.count} (${pct}%)</span>
-        </div>`;
-      }).join('');
+      // Data untuk Pie Chart Input Leads (semua record yang leadsDate-nya masuk periode filter)
+      const leadsRecordsForPie = baseList.filter(r =>
+        (r.leadsDate && inDateRange(r.leadsDate, start, end)) ||
+        (r.status === 'LEADS' && inDateRange(getRecordActivityDate(r), start, end))
+      );
+      renderSourcePie(leadsRecordsForPie, 'sourceLeadsPieContainer', 'sourceLeadsLegendContainer');
+
+      // Data untuk Pie Chart Input Payment (semua transaksi Payment pada periode filter)
+      renderSourcePie(paymentsPeriod, 'sourcePaymentPieContainer', 'sourcePaymentLegendContainer');
 
       // === FUNNEL CHART DISTRIBUSI PIPELINE SALES (KUMULATIF) ===
       // Urutan atas ke bawah: Leads -> Prospek -> Hot Prospek -> Payment
